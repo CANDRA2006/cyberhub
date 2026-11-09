@@ -1,8 +1,6 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
 # dependencies
 node_modules/
-
+.vscode/
 # Expo
 .expo/
 dist/
@@ -34,6 +32,9 @@ yarn-error.*
 .env*
 !.env.example
 .envlocal
+/supabase/functions/.env
+!supabase/functions/.env.example
+/supabase/.temp/
 
 # typescript
 *.tsbuildinfo
