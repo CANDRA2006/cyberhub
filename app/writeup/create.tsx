@@ -22,10 +22,16 @@ export default function CreateWriteupScreen() {
     if (!user) { Alert.alert('Perlu masuk', 'Masuk ke akun untuk memublikasikan writeup.'); return; }
     if (!title.trim() || !content.trim()) { Alert.alert('Data belum lengkap', 'Isi judul dan konten writeup terlebih dahulu.'); return; }
     setPublishing(true);
-    const { error } = await supabase.from('posts').insert({ title: title.trim(), category, content_markdown: content.trim(), user_id: user.id });
-    setPublishing(false);
-    if (error) { Alert.alert('Gagal memublikasikan', error.message); return; }
-    Alert.alert('Writeup dipublikasikan', 'Writeup berhasil ditambahkan ke feed.', [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]);
+    try {
+      const { error } = await supabase.from('posts').insert({ title: title.trim(), category, content_markdown: content.trim(), user_id: user.id });
+      if (error) throw error;
+      Alert.alert('Writeup dipublikasikan', 'Writeup berhasil ditambahkan ke feed.', [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]);
+    } catch (error) {
+      console.warn('Unable to publish writeup:', error);
+      Alert.alert('Gagal memublikasikan', 'Layanan belum merespons. Writeup belum terkirim. Coba lagi sebentar.');
+    } finally {
+      setPublishing(false);
+    }
   };
 
   return <SafeAreaView style={styles.screen} edges={['top']}><KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

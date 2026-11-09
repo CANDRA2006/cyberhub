@@ -35,20 +35,27 @@ export const DUMMY_POSTS: Post[] = [
 ];
 
 export const DUMMY_ROADMAP: RoadmapModule[] = [
-  { id: 'fundamentals', title: 'Fundamental Keamanan', description: 'Fondasi jaringan, Linux, dan web.', topics: [{ id: 'net', title: 'Dasar jaringan dan TCP/IP', isCompleted: true }, { id: 'linux', title: 'Terminal Linux', isCompleted: true }, { id: 'http', title: 'HTTP, DNS, dan browser', isCompleted: false }] },
-  { id: 'web', title: 'Web Security', description: 'Pahami kerentanan web dalam lab aman.', topics: [{ id: 'owasp', title: 'OWASP Top 10', isCompleted: true }, { id: 'sqli', title: 'SQL Injection di lab', isCompleted: false }, { id: 'xss', title: 'Cross-site scripting', isCompleted: false }] },
+  { id: 'fundamentals', title: 'Fundamental Keamanan', description: 'Fondasi jaringan, Linux, dan web.', topics: [{ id: 'net', title: 'Dasar jaringan dan TCP/IP', isCompleted: false }, { id: 'linux', title: 'Terminal Linux', isCompleted: false }, { id: 'http', title: 'HTTP, DNS, dan browser', isCompleted: false }] },
+  { id: 'web', title: 'Web Security', description: 'Pahami kerentanan web dalam lab aman.', topics: [{ id: 'owasp', title: 'OWASP Top 10', isCompleted: false }, { id: 'sqli', title: 'SQL Injection di lab', isCompleted: false }, { id: 'xss', title: 'Cross-site scripting', isCompleted: false }] },
   { id: 'forensics', title: 'Forensics & Incident Response', description: 'Analisis artefak dan investigasi insiden.', topics: [{ id: 'logs', title: 'Analisis log', isCompleted: false }, { id: 'memory', title: 'Dasar memory forensics', isCompleted: false }] },
 ];
 
-export const DUMMY_CHAT_MESSAGES: ChatMessage[] = [
-  { id: 'm1', role: 'bot', text: 'Halo! Saya CyberBot. Mau belajar topik keamanan siber apa hari ini?', time: '09:40' },
-  { id: 'm2', role: 'user', text: 'Apa perbedaan hashing dan enkripsi?', time: '09:41' },
-  { id: 'm3', role: 'bot', text: 'Enkripsi dapat dibalik dengan kunci yang tepat. Hashing dirancang satu arah dan biasanya dipakai untuk verifikasi integritas atau penyimpanan kata sandi.', time: '09:41' },
-  { id: 'm4', role: 'user', text: 'Bisa beri contoh penggunaan hash?', time: '09:42' },
-  { id: 'm5', role: 'bot', text: 'Di lab, bandingkan hash SHA-256 sebuah file sebelum dan sesudah perubahan. Untuk kata sandi, gunakan algoritma khusus seperti Argon2 dengan salt.', time: '09:42' },
-];
-
 export const DUMMY_PROFILE: UserProfile = {
-  name: 'CyberHacker', username: '@cyberhacker', bio: 'Belajar, berbagi, dan membangun internet yang lebih aman.', avatarInitials: 'CH',
-  totalWriteups: 12, totalLikes: 142, learningProgress: 38, specializations: ['WebSec', 'OSINT', 'Forensics'],
+  name: 'Guest', username: '@guest', bio: 'Belajar, berbagi, dan membangun internet yang lebih aman.', avatarInitials: 'GU',
+  totalWriteups: 0, totalLikes: 0, learningProgress: 0, specializations: [],
 };
+
+export type CtfRole = 'Web' | 'Pwn' | 'Reverse' | 'Forensics' | 'Crypto';
+
+export type CtfTeam = {
+  id: string;
+  team_name: string;
+  target_ctf: string;
+  required_roles: CtfRole[];
+  description: string;
+  contact_link: string;
+  created_at: string;
+  leader_id: string;
+};
+
+export const CTF_ROLES: CtfRole[] = ['Web', 'Pwn', 'Reverse', 'Forensics', 'Crypto'];

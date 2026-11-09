@@ -10,14 +10,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    let alive = true;
+    const restoreTimeout = setTimeout(() => {
+      if (alive) setIsReady(true);
+    }, 8_000);
     void AsyncStorage.getItem('cyberhub.theme.selected').then(async (selected) => {
       // Old app versions wrote dark by default. Ignore that legacy value until
       // the user explicitly selects a theme, so the first upgraded launch is light.
       if (selected === 'true') {
         const saved = await AsyncStorage.getItem('cyberhub.theme');
-        if (saved === 'dark' || saved === 'light') setTheme(saved);
+        if (alive && (saved === 'dark' || saved === 'light')) setTheme(saved);
       }
-    }).catch(() => {}).finally(() => setIsReady(true));
+    }).catch(() => {}).finally(() => {
+      clearTimeout(restoreTimeout);
+      if (alive) setIsReady(true);
+    });
+    return () => { alive = false; clearTimeout(restoreTimeout); };
   }, []);
 
   const toggleTheme = useCallback((next: ThemeMode) => {

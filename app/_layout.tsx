@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { LearningProgressProvider } from '@/context/LearningProgressContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import i18n from '@/constants/i18n';
@@ -39,7 +40,9 @@ function AppNavigator() {
     if (!isReady) return;
     const inAuth = segments[0] === '(auth)';
     const inTabs = segments[0] === '(tabs)';
-    if (!session && !isGuest && inTabs) router.replace('/(auth)/login');
+    const requiresSession = (segments[0] === 'writeup' && segments[1] === 'create')
+      || (segments[0] === 'ctf' && segments[1] === 'create');
+    if (!session && (requiresSession || (!isGuest && inTabs))) router.replace('/(auth)/login');
     else if (session && inAuth) router.replace('/(tabs)');
   }, [isReady, session, isGuest, segments, router]);
 
@@ -62,15 +65,20 @@ function AppNavigator() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="auth/callback" />
+      <Stack.Screen name="auth/reset-password" />
+      <Stack.Screen name="learning/[focus]/[module]" />
       <Stack.Screen name="settings/index" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="ctf/index" />
+      <Stack.Screen name="ctf/create" />
+      <Stack.Screen name="writeup/create" />
+      <Stack.Screen name="writeup/[id]" />
     </Stack>
     <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
   </NavigationThemeProvider></ThemeContext.Provider>;
 }
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({ SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf') });
-  useEffect(() => { if (error) throw error; }, [error]);
-  if (!loaded) return null;
-  return <SafeAreaProvider><AuthProvider><ThemeProvider><AppNavigator /></ThemeProvider></AuthProvider></SafeAreaProvider>;
+  const [, error] = useFonts({ SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf') });
+  useEffect(() => { if (error) console.warn('SpaceMono font failed to load; using the system font.', error); }, [error]);
+  return <SafeAreaProvider><AuthProvider><ThemeProvider><LearningProgressProvider><AppNavigator /></LearningProgressProvider></ThemeProvider></AuthProvider></SafeAreaProvider>;
 }
