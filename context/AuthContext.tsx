@@ -13,6 +13,7 @@ type AuthContextValue = {
   isGuest: boolean;
   setGuestMode: (enabled: boolean) => void;
   signUp: (email: string, password: string, metadata?: Record<string, unknown>) => ReturnType<typeof supabase.auth.signUp>;
+  verifySignupOtp: (email: string, token: string) => ReturnType<typeof supabase.auth.verifyOtp>;
   signIn: (email: string, password: string) => ReturnType<typeof supabase.auth.signInWithPassword>;
   resendSignup: (email: string) => ReturnType<typeof supabase.auth.resend>;
   resetPassword: (email: string) => ReturnType<typeof supabase.auth.resetPasswordForEmail>;
@@ -59,9 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isGuest,
     setGuestMode: (enabled) => setIsGuest(enabled),
     signUp: (email, password, metadata) => withTimeout(
-      supabase.auth.signUp({ email, password, options: { data: metadata, emailRedirectTo: getAuthRedirectUrl() } }),
+      supabase.auth.signUp({ email, password, options: { data: metadata } }),
       AUTH_REQUEST_TIMEOUT_MS,
       'Registration request timed out.',
+    ),
+    verifySignupOtp: (email, token) => withTimeout(
+      supabase.auth.verifyOtp({ email, token, type: 'email' }),
+      AUTH_REQUEST_TIMEOUT_MS,
+      'Email verification timed out.',
     ),
     signIn: (email, password) => withTimeout(
       supabase.auth.signInWithPassword({ email, password }),
@@ -69,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       'Sign-in request timed out.',
     ),
     resendSignup: (email) => withTimeout(
-      supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: getAuthRedirectUrl() } }),
+      supabase.auth.resend({ type: 'signup', email }),
       AUTH_REQUEST_TIMEOUT_MS,
       'Resend request timed out.',
     ),

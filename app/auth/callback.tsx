@@ -14,6 +14,8 @@ import { getFriendlyAuthError } from '@/lib/authErrors';
 
 export default function AuthCallbackScreen() {
   const { t } = useTranslation();
+  const translateRef = useRef(t);
+  useEffect(() => { translateRef.current = t; }, [t]);
   const { theme } = useTheme();
   const colors = theme === 'dark' ? COLORS : LIGHT_COLORS;
   const routeParams = useLocalSearchParams<{
@@ -72,7 +74,7 @@ export default function AuthCallbackScreen() {
     let timedOut = false;
     const timeout = setTimeout(() => {
       timedOut = true;
-      if (active) setResult({ linkKey, error: t('auth_error_verification_timeout') });
+      if (active) setResult({ linkKey, error: translateRef.current('auth_error_verification_timeout') });
     }, 20_000);
 
     const completeVerification = async () => {
@@ -100,22 +102,26 @@ export default function AuthCallbackScreen() {
 
       if (!active || timedOut) return;
       if (exchangeError) {
-        setResult({ linkKey, error: getFriendlyAuthError(exchangeError, 'verify', t) });
+        setResult({ linkKey, error: getFriendlyAuthError(exchangeError, 'verify', translateRef.current) });
       } else if (!session?.user || !(session.user.email_confirmed_at || session.user.confirmed_at)) {
-        setResult({ linkKey, error: t('auth_error_verification_link') });
+        setResult({ linkKey, error: translateRef.current('auth_error_verification_link') });
       } else {
         router.replace((isRecovery ? '/auth/reset-password' : '/(tabs)') as Href);
       }
     };
 
     void completeVerification().catch((cause: unknown) => {
-      if (active && !timedOut) setResult({ linkKey, error: getFriendlyAuthError(cause, 'verify', t) });
+      if (active && !timedOut) setResult({ linkKey, error: getFriendlyAuthError(cause, 'verify', translateRef.current) });
     });
     return () => {
       active = false;
       clearTimeout(timeout);
     };
-  }, [isRecovery, linkKey, parsed, t]);
+  // Depend on the actual callback values, not the parsed object identity. The
+  // URL hook and route params can update separately with the same auth code;
+  // restarting here would cancel the exchange and the handledLink guard would
+  // then leave the callback stuck in its loading state.
+  }, [isRecovery, linkKey, parsed.accessToken, parsed.code, parsed.error, parsed.refreshToken, parsed.tokenHash, parsed.type]);
 
   return <View style={[styles.screen, { backgroundColor: colors.background }]}>
     {visibleError ? <>

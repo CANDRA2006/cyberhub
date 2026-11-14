@@ -31,7 +31,7 @@ function isValidEmail(value: string) {
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
-  const { signUp, resendSignup, checkUsernameAvailability } = useAuth();
+  const { signUp, verifySignupOtp, resendSignup, checkUsernameAvailability } = useAuth();
   const { theme } = useTheme();
   const colors = theme === 'dark' ? COLORS : LIGHT_COLORS;
   const [fullName, setFullName] = useState('');
@@ -47,6 +47,7 @@ export default function RegisterScreen() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [confirmationEmail, setConfirmationEmail] = useState('');
+  const [confirmationCode, setConfirmationCode] = useState('');
   const [busy, setBusy] = useState(false);
 
   const normalizedUsername = username.trim().toLowerCase();
@@ -146,9 +147,35 @@ export default function RegisterScreen() {
     try {
       const { error: resendError } = await resendSignup(confirmationEmail);
       if (resendError) setError(getFriendlyAuthError(resendError, 'resend', t));
-      else setNotice(t('verification_sent'));
+      else {
+        setConfirmationCode('');
+        setNotice(t('verification_sent'));
+      }
     } catch (cause) {
       setError(getFriendlyAuthError(cause, 'resend', t));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyConfirmationCode = async () => {
+    const token = confirmationCode.trim();
+    if (!/^\d{6}$/.test(token)) { setError(t('verification_code_invalid')); return; }
+
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const { data, error: verifyError } = await verifySignupOtp(confirmationEmail, token);
+      if (verifyError) {
+        setError(getFriendlyAuthError(verifyError, 'verifyCode', t));
+      } else if (data.session?.user) {
+        router.replace('/(tabs)');
+      } else {
+        setError(t('auth_error_verification_code'));
+      }
+    } catch (cause) {
+      setError(getFriendlyAuthError(cause, 'verifyCode', t));
     } finally {
       setBusy(false);
     }
@@ -165,10 +192,31 @@ export default function RegisterScreen() {
             <Text style={[styles.title, styles.center, { color: colors.textPrimary }]}>{t('verification_title')}</Text>
             <Text style={[styles.body, { color: colors.textSecondary }]}>{t('verification_message')}</Text>
             <Text style={[styles.emailValue, { color: colors.textPrimary }]}>{confirmationEmail}</Text>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>{t('verification_code_label')}</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder }]}>
+              <Feather name="key" size={17} color={colors.textMuted} />
+              <TextInput
+                style={[styles.input, styles.codeInput, { color: colors.textPrimary }]}
+                value={confirmationCode}
+                onChangeText={(value) => { setConfirmationCode(value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
+                placeholder="000000"
+                placeholderTextColor={colors.placeholder}
+                keyboardType="number-pad"
+                maxLength={6}
+                autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={() => void verifyConfirmationCode()}
+                accessibilityLabel={t('verification_code_label')}
+              />
+            </View>
+            <Text style={[styles.codeHint, { color: colors.textMuted }]}>{t('verification_code_expiry')}</Text>
             {!!error && <View style={styles.errorBox}><Feather name="alert-circle" size={16} color={COLORS.danger} /><Text style={styles.errorText}>{error}</Text></View>}
             {!!notice && <View style={styles.noticeBox}><Feather name="check-circle" size={16} color={COLORS.emerald} /><Text style={[styles.noticeText, { color: COLORS.emerald }]}>{notice}</Text></View>}
-            <TouchableOpacity style={[styles.button, busy && styles.disabled]} onPress={() => void resendVerification()} disabled={busy} accessibilityRole="button">
-              {busy ? <ActivityIndicator color={COLORS.background} /> : <Text style={styles.buttonText}>{t('resend_verification')}</Text>}
+            <TouchableOpacity style={[styles.button, (busy || confirmationCode.length !== 6) && styles.disabled]} onPress={() => void verifyConfirmationCode()} disabled={busy || confirmationCode.length !== 6} accessibilityRole="button">
+              {busy ? <ActivityIndicator color={COLORS.background} /> : <Text style={styles.buttonText}>{t('verify_code_button')}</Text>}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkButton} onPress={() => void resendVerification()} disabled={busy} accessibilityRole="button">
+              <Text style={[styles.linkText, { color: colors.textSecondary }]}>{t('resend_verification')}</Text>
             </TouchableOpacity>
             <Link href={'/(auth)/login' as Href} asChild><TouchableOpacity style={styles.linkButton}><Text style={[styles.linkText, { color: colors.textSecondary }]}>{t('verification_open_login')}</Text></TouchableOpacity></Link>
           </> : <>
@@ -248,7 +296,7 @@ const styles = StyleSheet.create({
   logo: { width: 48, height: 48, borderRadius: 15, borderWidth: 1, borderColor: '#00E5FF55', backgroundColor: '#00E5FF12', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   brandName: { fontSize: 22, fontWeight: '800' }, card: { padding: 21, borderRadius: 16, borderWidth: 1 }, title: { fontSize: 20, fontWeight: '700', marginBottom: 8 }, center: { textAlign: 'center' },
   label: { fontSize: 12, fontWeight: '600', marginTop: 12, marginBottom: 7 }, inputWrap: { minHeight: 47, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 10 },
-  input: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 10 }, validationText: { color: COLORS.danger, fontSize: 11, marginTop: 5 },
+  input: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 10 }, codeInput: { fontSize: 22, fontWeight: '700', letterSpacing: 8, textAlign: 'center' }, codeHint: { fontSize: 11, lineHeight: 16, marginTop: 7, textAlign: 'center' }, validationText: { color: COLORS.danger, fontSize: 11, marginTop: 5 },
   strengthHeading: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }, strengthTitle: { fontSize: 11 }, strengthValue: { fontSize: 11, fontWeight: '700' }, strengthBars: { flexDirection: 'row', gap: 5, marginTop: 7 }, strengthBar: { height: 4, flex: 1, borderRadius: 4 },
   rules: { marginTop: 9, gap: 5 }, rule: { flexDirection: 'row', alignItems: 'center', gap: 7 }, ruleText: { fontSize: 11 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: 8, paddingHorizontal: 11, paddingVertical: 8, borderWidth: 1 }, chipSelected: { borderColor: COLORS.cyan, backgroundColor: '#00E5FF18' }, chipText: { fontSize: 12, fontWeight: '600' }, chipTextSelected: { color: COLORS.cyan },
