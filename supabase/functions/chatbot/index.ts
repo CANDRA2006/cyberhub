@@ -39,6 +39,7 @@ async function authenticateUser(request: Request): Promise<'authenticated' | 'un
   try {
     const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/auth/v1/user`, {
       headers: { apikey: supabaseKey, Authorization: authorization },
+      signal: AbortSignal.timeout(8_000),
     });
     if (response.status === 401 || response.status === 403) return 'unauthenticated';
     if (!response.ok) return 'unavailable';
@@ -58,17 +59,14 @@ function isChatTurn(value: unknown): value is ChatTurn {
     && turn.content.length <= 2000;
 }
 
-function extractReply(payload: { output_text?: unknown; output?: unknown }) {
-  if (typeof payload.output_text === 'string' && payload.output_text.trim()) return payload.output_text.trim();
-  if (!Array.isArray(payload.output)) return '';
-
-  return payload.output
-    .flatMap((item) => {
-      if (!item || typeof item !== 'object' || !Array.isArray((item as { content?: unknown }).content)) return [];
-      return (item as { content: Array<{ type?: string; text?: string }> }).content
-        .filter((part) => part.type === 'output_text' && typeof part.text === 'string')
-        .map((part) => part.text ?? '');
-    })
+function extractReply(payload: { candidates?: unknown }) {
+  if (!Array.isArray(payload.candidates)) return '';
+  const candidate = payload.candidates[0] as { content?: { parts?: unknown } } | undefined;
+  if (!Array.isArray(candidate?.content?.parts)) return '';
+  return candidate.content.parts
+    .flatMap((part) => part && typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string'
+      ? [(part as { text: string }).text]
+      : [])
     .join('\n')
     .trim();
 }
@@ -80,7 +78,7 @@ Deno.serve(async (request) => {
   const authState = await authenticateUser(request);
   if (authState === 'unauthenticated') return jsonResponse({ code: 'CHAT_AUTH_REQUIRED' }, 401);
   if (authState === 'unavailable') return jsonResponse({ code: 'CHAT_BACKEND_UNAVAILABLE' }, 503);
-  const apiKey = Deno.env.get('OPENAI_API_KEY')?.trim();
+  const apiKey = Deno.env.get('GEMINI_API_KEY')?.trim();
   if (!apiKey) return jsonResponse({ code: 'AI_NOT_CONFIGURED' }, 503);
 
   let requestBody: { messages?: unknown };
@@ -108,26 +106,29 @@ Deno.serve(async (request) => {
   if (messages[messages.length - 1]?.role !== 'user') return jsonResponse({ code: 'INVALID_REQUEST' }, 400);
 
   try {
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const model = Deno.env.get('GEMINI_MODEL')?.trim() || 'gemini-3.5-flash-lite';
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
-        model: Deno.env.get('OPENAI_MODEL')?.trim() || 'gpt-6-luna',
-        instructions: [
+        systemInstruction: { parts: [{ text: [
           'You are CyberBot, a clear and practical cybersecurity learning mentor.',
-          'Reply in the language used by the latest user message. Keep answers focused and use short sections or examples when they help.',
+          'Reply in the language used by the latest user message. Be concise and answer directly; use short sections or examples only when useful.',
           'Use the preceding conversation to resolve references and follow-up questions. If a request is ambiguous, ask one specific clarifying question instead of guessing.',
           'Teach defensive security and authorized lab practice. Do not provide instructions that enable unauthorized access, credential theft, malware deployment, or evasion. Redirect such requests to safe defensive explanations.',
           'Never claim that you tested a system or verified current facts unless a tool actually did so. Say when you are uncertain.',
-        ].join(' '),
-        input: messages,
-        max_output_tokens: 900,
-        store: false,
+        ].join(' ') }] },
+        contents: messages.map((message) => ({
+          role: message.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: message.content }],
+        })),
+        generationConfig: { maxOutputTokens: 450 },
       }),
     });
 
     if (!response.ok) {
-      console.error('OpenAI Responses API returned status', response.status);
+      console.error('Gemini API returned status', response.status);
       if (response.status === 429) return jsonResponse({ code: 'AI_RATE_LIMITED' }, 429);
       if ([400, 401, 403, 404].includes(response.status)) {
         return jsonResponse({ code: 'AI_CONFIGURATION_ERROR' }, 502);
@@ -135,7 +136,7 @@ Deno.serve(async (request) => {
       return jsonResponse({ code: 'AI_PROVIDER_ERROR' }, 502);
     }
 
-    const payload = await response.json() as { output_text?: unknown; output?: unknown };
+    const payload = await response.json() as { candidates?: unknown };
     const reply = extractReply(payload);
     if (!reply) return jsonResponse({ code: 'AI_EMPTY_RESPONSE' }, 502);
     return jsonResponse({ reply });

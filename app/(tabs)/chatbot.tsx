@@ -25,7 +25,7 @@ import { supabase } from '@/lib/supabase';
 import { chatbotCopy } from '@/constants/chatbotCopy';
 
 const HEADER_HEIGHT = 72;
-const MAX_HISTORY = 10;
+const MAX_HISTORY = 6;
 const SUGGESTIONS = ['suggestionSql', 'suggestionXss', 'suggestionForensics'] as const;
 
 async function getChatErrorKey(error: unknown) {
@@ -134,6 +134,8 @@ export default function ChatbotScreen() {
     sendingRef.current = true;
     setConnectionError(null);
     setIsTyping(true);
+    const requestController = new AbortController();
+    const requestTimeout = setTimeout(() => requestController.abort(), 35_000);
 
     const messageId = `${Date.now()}`;
     const locale = language === 'ID' ? 'id-ID' : language === 'ZH' ? 'zh-CN' : 'en-US';
@@ -152,6 +154,7 @@ export default function ChatbotScreen() {
       }));
       const { data, error } = await supabase.functions.invoke<{ reply?: string }>('chatbot', {
         body: { messages: history },
+        signal: requestController.signal,
       });
       if (error) throw error as FunctionsError;
       if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error('Empty chatbot response');
@@ -168,6 +171,7 @@ export default function ChatbotScreen() {
       setMessages((current) => current.filter((message) => message.id !== messageId));
       setConnectionError(await getChatErrorKey(error));
     } finally {
+      clearTimeout(requestTimeout);
       sendingRef.current = false;
       setIsTyping(false);
     }
