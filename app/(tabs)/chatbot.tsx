@@ -43,7 +43,20 @@ type ChatMessageRow = {
   created_at: string;
 };
 
-class ChatHistoryError extends Error {}
+class ChatHistoryError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+  }
+}
+
+function getHistoryErrorKey(error: unknown) {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? String(error.code)
+    : undefined;
+  if (code === 'PGRST205' || code === '42P01' || code === 'PGRST204') return 'chatSchemaError';
+  if (code === '42501') return 'chatAccessError';
+  return 'historyError';
+}
 
 function localeForLanguage(language: string) {
   return language === 'ID' ? 'id-ID' : language === 'ZH' ? 'zh-CN' : 'en-US';
@@ -139,13 +152,13 @@ export default function ChatbotScreen() {
         setInput('');
         setConnectionError(null);
         setLoadedUserId(userId);
-      } catch {
+      } catch (error) {
         if (isCurrent) {
           setConversations([]);
           setActiveConversationId(null);
           setMessages([]);
           setLoadedUserId(userId);
-          setConnectionError('historyError');
+          setConnectionError(getHistoryErrorKey(error));
         }
       } finally {
         if (isCurrent) setHistoryLoading(false);
@@ -199,8 +212,8 @@ export default function ChatbotScreen() {
       setActiveConversationId(conversation.id);
       setMessages(((data ?? []) as ChatMessageRow[]).reverse().map((row) => toChatMessage(row, locale)));
       setHistoryVisible(false);
-    } catch {
-      setConnectionError('historyError');
+    } catch (error) {
+      setConnectionError(getHistoryErrorKey(error));
     } finally {
       setHistoryLoading(false);
     }
@@ -281,6 +294,8 @@ export default function ChatbotScreen() {
       time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     };
     setMessages((current) => [...current, userMessage]);
+    let createdConversationId: string | null = null;
+    let promptSaved = false;
 
     try {
       let conversationId = currentConversationId;
@@ -291,9 +306,10 @@ export default function ChatbotScreen() {
           .insert({ user_id: user.id, title })
           .select('id, title, updated_at')
           .single();
-        if (createError || !created) throw new ChatHistoryError('Failed to create chat session');
+        if (createError || !created) throw new ChatHistoryError('Failed to create chat session', createError?.code);
         conversation = created as ChatConversation;
         conversationId = conversation.id;
+        createdConversationId = conversationId;
         setActiveConversationId(conversationId);
       }
 
@@ -303,7 +319,18 @@ export default function ChatbotScreen() {
         role: 'user',
         content: text,
       });
-      if (saveUserError) throw new ChatHistoryError('Failed to save user message');
+      if (saveUserError) {
+        if (createdConversationId) {
+          await supabase
+            .from('chat_conversations')
+            .delete()
+            .eq('id', createdConversationId)
+            .eq('user_id', user.id);
+        }
+        throw new ChatHistoryError('Failed to save user message', saveUserError.code);
+      }
+      promptSaved = true;
+      setInput('');
 
       const updatedAt = new Date().toISOString();
       const conversationTitle = conversation?.title || title;
@@ -312,10 +339,13 @@ export default function ChatbotScreen() {
         .update({ title: conversationTitle, updated_at: updatedAt })
         .eq('id', conversationId)
         .eq('user_id', user.id);
-      if (updateError) throw new ChatHistoryError('Failed to update chat session');
-      const updatedConversation: ChatConversation = { id: conversationId, title: conversationTitle, updated_at: updatedAt };
+      if (updateError) setConnectionError(getHistoryErrorKey(updateError));
+      const updatedConversation: ChatConversation = {
+        id: conversationId,
+        title: conversationTitle,
+        updated_at: updateError ? conversation?.updated_at ?? updatedAt : updatedAt,
+      };
       setConversations((current) => [updatedConversation, ...current.filter((item) => item.id !== conversationId)]);
-      setInput('');
 
       const history = [...currentMessages, userMessage].slice(-MAX_HISTORY).map((message) => ({
         role: message.role === 'bot' ? 'assistant' : 'user',
@@ -342,7 +372,7 @@ export default function ChatbotScreen() {
         content: botMessage.text,
       });
       if (saveReplyError) {
-        setConnectionError('historyError');
+        setConnectionError(getHistoryErrorKey(saveReplyError));
         return;
       }
       const replySavedAt = new Date().toISOString();
@@ -352,7 +382,7 @@ export default function ChatbotScreen() {
         .eq('id', conversationId)
         .eq('user_id', user.id);
       if (updateReplyError) {
-        setConnectionError('historyError');
+        setConnectionError(getHistoryErrorKey(updateReplyError));
         return;
       }
       setConversations((current) => [
@@ -360,7 +390,11 @@ export default function ChatbotScreen() {
         ...current.filter((item) => item.id !== conversationId),
       ]);
     } catch (error) {
-      setConnectionError(error instanceof ChatHistoryError ? 'historyError' : await getChatErrorKey(error));
+      if (!promptSaved) {
+        setMessages((current) => current.filter((message) => message.id !== messageId));
+        if (createdConversationId) setActiveConversationId(null);
+      }
+      setConnectionError(error instanceof ChatHistoryError ? getHistoryErrorKey(error) : await getChatErrorKey(error));
     } finally {
       clearTimeout(requestTimeout);
       sendingRef.current = false;
