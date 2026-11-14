@@ -27,7 +27,7 @@ import { chatbotCopy } from '@/constants/chatbotCopy';
 import { CyberMascot } from '@/components/CyberMascot';
 
 const HEADER_HEIGHT = 72;
-const MAX_HISTORY = 10;
+const MAX_HISTORY = 6;
 const SUGGESTIONS = ['suggestionSql', 'suggestionXss', 'suggestionForensics'] as const;
 
 type ChatConversation = {
@@ -268,6 +268,8 @@ export default function ChatbotScreen() {
     sendingRef.current = true;
     setConnectionError(null);
     setIsTyping(true);
+    const requestController = new AbortController();
+    const requestTimeout = setTimeout(() => requestController.abort(), 35_000);
 
     const messageId = `${Date.now()}`;
     const locale = localeForLanguage(language);
@@ -321,6 +323,7 @@ export default function ChatbotScreen() {
       }));
       const { data, error } = await supabase.functions.invoke<{ reply?: string }>('chatbot', {
         body: { messages: history },
+        signal: requestController.signal,
       });
       if (error) throw error as FunctionsError;
       if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error('Empty chatbot response');
@@ -359,6 +362,7 @@ export default function ChatbotScreen() {
     } catch (error) {
       setConnectionError(error instanceof ChatHistoryError ? 'historyError' : await getChatErrorKey(error));
     } finally {
+      clearTimeout(requestTimeout);
       sendingRef.current = false;
       setIsTyping(false);
     }

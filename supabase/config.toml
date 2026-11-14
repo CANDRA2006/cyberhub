@@ -1,2 +1,40 @@
 [functions.chatbot]
 verify_jwt = true
+
+[auth]
+site_url = "http://localhost:8081"
+additional_redirect_urls = [
+  "http://localhost:8081/**",
+  "http://localhost:8081/auth/callback",
+  "cyberhub://**",
+  "cyberhub://auth/callback",
+  "exp://**",
+]
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m"
+otp_length = 6
+otp_expiry = 300
+
+[auth.email.template.confirmation]
+subject = "Kode konfirmasi email CyberHub"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.external.google]
+enabled = true
+client_id = "20682026160-7u4anrk5age4khii0otb0hs1chkhkisi.apps.googleusercontent.com"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.sms]
+enable_confirmations = true
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false
