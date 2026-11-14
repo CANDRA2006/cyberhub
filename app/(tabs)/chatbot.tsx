@@ -4,6 +4,7 @@ import {
   FlatList,
   Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   StyleSheet,
   Text,
@@ -23,10 +24,39 @@ import { ThemeContext } from '../_layout';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { chatbotCopy } from '@/constants/chatbotCopy';
+import { CyberMascot } from '@/components/CyberMascot';
 
 const HEADER_HEIGHT = 72;
 const MAX_HISTORY = 10;
 const SUGGESTIONS = ['suggestionSql', 'suggestionXss', 'suggestionForensics'] as const;
+
+type ChatConversation = {
+  id: string;
+  title: string;
+  updated_at: string;
+};
+
+type ChatMessageRow = {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+};
+
+class ChatHistoryError extends Error {}
+
+function localeForLanguage(language: string) {
+  return language === 'ID' ? 'id-ID' : language === 'ZH' ? 'zh-CN' : 'en-US';
+}
+
+function toChatMessage(row: ChatMessageRow, locale: string): ChatMessage {
+  return {
+    id: row.id,
+    role: row.role === 'assistant' ? 'bot' : 'user',
+    text: row.content,
+    time: new Date(row.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+  };
+}
 
 async function getChatErrorKey(error: unknown) {
   if (error instanceof FunctionsHttpError) {
@@ -43,17 +73,88 @@ async function getChatErrorKey(error: unknown) {
 export default function ChatbotScreen() {
   const { isDark, language } = useContext(ThemeContext);
   const { user } = useAuth();
+  const userId = user?.id;
   const colors = isDark ? COLORS : LIGHT_COLORS;
   const insets = useSafeAreaInsets();
   const t = (key: string) => chatbotCopy[language][key as keyof typeof chatbotCopy.ID];
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [historyVisible, setHistoryVisible] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const sendingRef = useRef(false);
+  const languageRef = useRef(language);
+  const userKey = userId ?? null;
+  const loadedForCurrentUser = loadedUserId === userKey;
+  const currentMessages = loadedForCurrentUser ? messages : [];
+  const currentConversations = loadedForCurrentUser ? conversations : [];
+  const currentConversationId = loadedForCurrentUser ? activeConversationId : null;
+  const isHistoryBusy = historyLoading || Boolean(userId && !loadedForCurrentUser);
+
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    if (!userId) return () => { isCurrent = false; };
+
+    const restoreLatestConversation = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('chat_conversations')
+          .select('id, title, updated_at')
+          .eq('user_id', userId)
+          .order('updated_at', { ascending: false })
+          .limit(50);
+        if (error) throw error;
+        if (!isCurrent) return;
+        const savedConversations = (data ?? []) as ChatConversation[];
+        const latest = savedConversations[0];
+        let restoredMessages: ChatMessage[] = [];
+        if (latest) {
+          const { data: rows, error: messagesError } = await supabase
+            .from('chat_messages')
+            .select('id, role, content, created_at')
+            .eq('conversation_id', latest.id)
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false })
+            .limit(500);
+          if (messagesError) throw messagesError;
+          restoredMessages = ((rows ?? []) as ChatMessageRow[])
+            .reverse()
+            .map((row) => toChatMessage(row, localeForLanguage(languageRef.current)));
+        }
+        if (!isCurrent) return;
+        setConversations(savedConversations);
+        setActiveConversationId(latest?.id ?? null);
+        setMessages(restoredMessages);
+        setInput('');
+        setConnectionError(null);
+        setLoadedUserId(userId);
+      } catch {
+        if (isCurrent) {
+          setConversations([]);
+          setActiveConversationId(null);
+          setMessages([]);
+          setLoadedUserId(userId);
+          setConnectionError('historyError');
+        }
+      } finally {
+        if (isCurrent) setHistoryLoading(false);
+      }
+    };
+
+    void restoreLatestConversation();
+    return () => { isCurrent = false; };
+  }, [userId]);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -67,10 +168,43 @@ export default function ChatbotScreen() {
   }, []);
 
   useEffect(() => {
-    if (messages.length || isTyping) {
+    if (currentMessages.length || isTyping) {
       requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
     }
-  }, [messages.length, isTyping]);
+  }, [currentMessages.length, isTyping]);
+
+  const handleNewChat = () => {
+    if (isTyping || isHistoryBusy) return;
+    setActiveConversationId(null);
+    setMessages([]);
+    setInput('');
+    setConnectionError(null);
+    setHistoryVisible(false);
+  };
+
+  const handleSelectConversation = async (conversation: ChatConversation) => {
+    if (!userId || isTyping || isHistoryBusy) return;
+    setHistoryLoading(true);
+    setConnectionError(null);
+    try {
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .select('id, role, content, created_at')
+        .eq('conversation_id', conversation.id)
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      const locale = localeForLanguage(language);
+      setActiveConversationId(conversation.id);
+      setMessages(((data ?? []) as ChatMessageRow[]).reverse().map((row) => toChatMessage(row, locale)));
+      setHistoryVisible(false);
+    } catch {
+      setConnectionError('historyError');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
 
   const markdownStyles = useMemo(() => ({
     body: { color: colors.textPrimary, fontSize: 13, lineHeight: 20 },
@@ -125,8 +259,8 @@ export default function ChatbotScreen() {
 
   const handleSend = async () => {
     const text = input.trim();
-    if (!text || isTyping || sendingRef.current) return;
-    if (!user) {
+    if (!text || isTyping || isHistoryBusy || sendingRef.current) return;
+    if (!user || !userId) {
       setConnectionError('loginRequired');
       return;
     }
@@ -136,7 +270,8 @@ export default function ChatbotScreen() {
     setIsTyping(true);
 
     const messageId = `${Date.now()}`;
-    const locale = language === 'ID' ? 'id-ID' : language === 'ZH' ? 'zh-CN' : 'en-US';
+    const locale = localeForLanguage(language);
+    const title = text.replace(/\s+/g, ' ').slice(0, 56);
     const userMessage: ChatMessage = {
       id: messageId,
       role: 'user',
@@ -146,7 +281,41 @@ export default function ChatbotScreen() {
     setMessages((current) => [...current, userMessage]);
 
     try {
-      const history = [...messages, userMessage].slice(-MAX_HISTORY).map((message) => ({
+      let conversationId = currentConversationId;
+      let conversation = currentConversations.find((item) => item.id === conversationId);
+      if (!conversationId) {
+        const { data: created, error: createError } = await supabase
+          .from('chat_conversations')
+          .insert({ user_id: user.id, title })
+          .select('id, title, updated_at')
+          .single();
+        if (createError || !created) throw new ChatHistoryError('Failed to create chat session');
+        conversation = created as ChatConversation;
+        conversationId = conversation.id;
+        setActiveConversationId(conversationId);
+      }
+
+      const { error: saveUserError } = await supabase.from('chat_messages').insert({
+        conversation_id: conversationId,
+        user_id: user.id,
+        role: 'user',
+        content: text,
+      });
+      if (saveUserError) throw new ChatHistoryError('Failed to save user message');
+
+      const updatedAt = new Date().toISOString();
+      const conversationTitle = conversation?.title || title;
+      const { error: updateError } = await supabase
+        .from('chat_conversations')
+        .update({ title: conversationTitle, updated_at: updatedAt })
+        .eq('id', conversationId)
+        .eq('user_id', user.id);
+      if (updateError) throw new ChatHistoryError('Failed to update chat session');
+      const updatedConversation: ChatConversation = { id: conversationId, title: conversationTitle, updated_at: updatedAt };
+      setConversations((current) => [updatedConversation, ...current.filter((item) => item.id !== conversationId)]);
+      setInput('');
+
+      const history = [...currentMessages, userMessage].slice(-MAX_HISTORY).map((message) => ({
         role: message.role === 'bot' ? 'assistant' : 'user',
         content: message.text,
       }));
@@ -163,10 +332,32 @@ export default function ChatbotScreen() {
         time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((current) => [...current, botMessage]);
-      setInput('');
+      const { error: saveReplyError } = await supabase.from('chat_messages').insert({
+        conversation_id: conversationId,
+        user_id: user.id,
+        role: 'assistant',
+        content: botMessage.text,
+      });
+      if (saveReplyError) {
+        setConnectionError('historyError');
+        return;
+      }
+      const replySavedAt = new Date().toISOString();
+      const { error: updateReplyError } = await supabase
+        .from('chat_conversations')
+        .update({ updated_at: replySavedAt })
+        .eq('id', conversationId)
+        .eq('user_id', user.id);
+      if (updateReplyError) {
+        setConnectionError('historyError');
+        return;
+      }
+      setConversations((current) => [
+        { id: conversationId, title: conversationTitle, updated_at: replySavedAt },
+        ...current.filter((item) => item.id !== conversationId),
+      ]);
     } catch (error) {
-      setMessages((current) => current.filter((message) => message.id !== messageId));
-      setConnectionError(await getChatErrorKey(error));
+      setConnectionError(error instanceof ChatHistoryError ? 'historyError' : await getChatErrorKey(error));
     } finally {
       sendingRef.current = false;
       setIsTyping(false);
@@ -182,15 +373,33 @@ export default function ChatbotScreen() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
       <Animated.View entering={FadeInDown.duration(280)} style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
         <View style={styles.botMark}>
-          <Feather name="cpu" size={20} color={COLORS.cyan} />
+          <CyberMascot size={38} />
         </View>
         <View style={styles.headerText}>
           <Text style={[styles.heading, { color: colors.textPrimary }]}>{t('title')}</Text>
           <Text style={[styles.subheading, { color: colors.textMuted }]}>{t('subtitle')}</Text>
         </View>
-        <View style={[styles.aiBadge, { borderColor: isDark ? '#00E5FF44' : '#00B8CC55' }]}>
-          <View style={styles.aiDot} />
-          <Text style={styles.aiText}>{t('aiBadge')}</Text>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={[styles.headerButton, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+            onPress={() => setHistoryVisible(true)}
+            disabled={isTyping || isHistoryBusy}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={t('historyButton')}
+          >
+            <Feather name="clock" size={16} color={COLORS.cyan} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.headerButtonPrimary}
+            onPress={handleNewChat}
+            disabled={isTyping || isHistoryBusy}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel={t('newChat')}
+          >
+            <Feather name="plus" size={18} color={COLORS.background} />
+          </TouchableOpacity>
         </View>
       </Animated.View>
 
@@ -201,9 +410,9 @@ export default function ChatbotScreen() {
       >
         <FlatList
           ref={listRef}
-          data={messages}
+          data={currentMessages}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={[styles.chatContent, messages.length === 0 && styles.emptyChatContent]}
+          contentContainerStyle={[styles.chatContent, currentMessages.length === 0 && styles.emptyChatContent]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           initialNumToRender={10}
@@ -214,7 +423,7 @@ export default function ChatbotScreen() {
               <Animated.View entering={FadeInDown.duration(220)} style={[styles.messageRow, isUser && styles.userRow]}>
                 {!isUser && (
                   <View style={[styles.avatar, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-                    <Feather name="cpu" size={14} color={COLORS.cyan} />
+                    <CyberMascot size={27} animated={false} />
                   </View>
                 )}
                 <View style={[styles.messageWrap, isUser && styles.userWrap]}>
@@ -241,9 +450,7 @@ export default function ChatbotScreen() {
           }}
           ListEmptyComponent={(
             <Animated.View entering={FadeInDown.duration(320)} style={styles.welcome}>
-              <View style={[styles.welcomeIcon, { backgroundColor: isDark ? '#00E5FF12' : '#00E5FF1A' }]}>
-                <Feather name="shield" size={24} color={COLORS.cyan} />
-              </View>
+              <CyberMascot size={96} />
               <Text style={[styles.welcomeTitle, { color: colors.textPrimary }]}>{t('welcomeTitle')}</Text>
               <Text style={[styles.welcomeMessage, { color: colors.textSecondary }]}>{t('welcomeMessage')}</Text>
               <Text style={[styles.safetyNote, { color: colors.textMuted }]}>{t('safetyNote')}</Text>
@@ -265,7 +472,7 @@ export default function ChatbotScreen() {
             isTyping ? (
               <View style={styles.messageRow}>
                 <View style={[styles.avatar, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-                  <Feather name="cpu" size={14} color={COLORS.cyan} />
+                  <CyberMascot size={27} animated={false} />
                 </View>
                 <View style={[styles.bubble, styles.botBubble, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
                   <View style={styles.typingContainer}>
@@ -313,15 +520,15 @@ export default function ChatbotScreen() {
             placeholderTextColor={colors.placeholder}
             multiline
             maxLength={2000}
-            editable={!isTyping}
+            editable={!isTyping && !isHistoryBusy}
             onSubmitEditing={() => void handleSend()}
             returnKeyType="send"
             accessibilityLabel={t('questionPlaceholder')}
           />
           <TouchableOpacity
-            style={[styles.send, (!input.trim() || isTyping) && styles.sendDisabled]}
+            style={[styles.send, (!input.trim() || isTyping || isHistoryBusy) && styles.sendDisabled]}
             onPress={() => void handleSend()}
-            disabled={!input.trim() || isTyping}
+            disabled={!input.trim() || isTyping || isHistoryBusy}
             activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel={t('send')}
@@ -330,6 +537,79 @@ export default function ChatbotScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      <Modal
+        visible={historyVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setHistoryVisible(false)}
+      >
+        <View style={styles.historyOverlay}>
+          <TouchableOpacity
+            style={styles.historyBackdrop}
+            activeOpacity={1}
+            onPress={() => setHistoryVisible(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t('closeHistory')}
+          />
+          <View style={[styles.historyPanel, { backgroundColor: colors.surface, borderColor: colors.cardBorder, paddingBottom: Math.max(insets.bottom, 14) }]}>
+            <View style={styles.historyHeader}>
+              <View style={styles.historyTitleWrap}>
+                <Text style={[styles.historyTitle, { color: colors.textPrimary }]}>{t('historyTitle')}</Text>
+                <Text style={[styles.historySubtitle, { color: colors.textMuted }]}>{t('historySubtitle')}</Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.historyClose, { backgroundColor: colors.background, borderColor: colors.cardBorder }]}
+                onPress={() => setHistoryVisible(false)}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('closeHistory')}
+              >
+                <Feather name="x" size={17} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            {isHistoryBusy ? (
+              <View style={styles.historyLoading}>
+                <ActivityIndicator size="small" color={COLORS.cyan} />
+                <Text style={[styles.historyEmptyText, { color: colors.textMuted }]}>{t('historyLoading')}</Text>
+              </View>
+            ) : (
+              <FlatList
+                data={currentConversations}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.historyListContent}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={(
+                  <View style={styles.historyEmpty}>
+                    <View style={styles.historyEmptyIcon}><Feather name="message-circle" size={20} color={COLORS.cyan} /></View>
+                    <Text style={[styles.historyEmptyText, { color: colors.textSecondary }]}>{t('emptyHistory')}</Text>
+                  </View>
+                )}
+                renderItem={({ item }) => (
+                  <Animated.View entering={FadeInDown.duration(180)}>
+                    <TouchableOpacity
+                      style={[styles.historyItem, { backgroundColor: colors.background, borderColor: item.id === currentConversationId ? '#00E5FF77' : colors.cardBorder }]}
+                      onPress={() => void handleSelectConversation(item)}
+                      activeOpacity={0.72}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: item.id === currentConversationId }}
+                    >
+                      <View style={[styles.historyItemIcon, { backgroundColor: isDark ? '#00E5FF12' : '#00B8CC14' }]}>
+                        <Feather name="message-square" size={15} color={COLORS.cyan} />
+                      </View>
+                      <View style={styles.historyItemCopy}>
+                        <Text style={[styles.historyItemTitle, { color: colors.textPrimary }]} numberOfLines={1}>{item.title || t('newChat')}</Text>
+                        <Text style={[styles.historyItemDate, { color: colors.textMuted }]}>{new Date(item.updated_at).toLocaleDateString(localeForLanguage(language), { month: 'short', day: 'numeric' })}</Text>
+                      </View>
+                      {item.id === currentConversationId && <View style={styles.activeChatDot} />}
+                    </TouchableOpacity>
+                  </Animated.View>
+                )}
+              />
+            )}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -350,29 +630,20 @@ const styles = StyleSheet.create({
     height: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 13,
-    backgroundColor: '#00E5FF14',
-    borderWidth: 1,
-    borderColor: '#00E5FF35',
   },
   headerText: { flex: 1 },
   heading: { fontSize: 16, fontWeight: '700' },
   subheading: { fontSize: 11, marginTop: 3 },
-  aiBadge: {
+  headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    gap: 7,
   },
-  aiDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: COLORS.cyan },
-  aiText: { color: COLORS.cyan, fontSize: 10, fontWeight: '700', letterSpacing: 0.4 },
+  headerButton: { width: 36, height: 36, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  headerButtonPrimary: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.cyan },
   chatContent: { paddingHorizontal: 15, paddingVertical: 18, gap: 14, flexGrow: 1, justifyContent: 'flex-end' },
   emptyChatContent: { justifyContent: 'center' },
   welcome: { alignItems: 'center', paddingHorizontal: 9, paddingVertical: 18 },
-  welcomeIcon: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   welcomeTitle: { fontSize: 19, fontWeight: '800', textAlign: 'center' },
   welcomeMessage: { fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 7, maxWidth: 310 },
   safetyNote: { fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 11, maxWidth: 320 },
@@ -400,4 +671,23 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: 40, maxHeight: 110, fontSize: 13, paddingHorizontal: 10, paddingVertical: 8 },
   send: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.cyan },
   sendDisabled: { opacity: 0.45 },
+  historyOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0009' },
+  historyBackdrop: { ...StyleSheet.absoluteFill },
+  historyPanel: { maxHeight: '78%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, paddingTop: 18, paddingHorizontal: 18 },
+  historyHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 14 },
+  historyTitleWrap: { flex: 1 },
+  historyTitle: { fontSize: 18, fontWeight: '800' },
+  historySubtitle: { fontSize: 11, marginTop: 4 },
+  historyClose: { width: 36, height: 36, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  historyListContent: { paddingBottom: 10, gap: 8 },
+  historyItem: { minHeight: 62, borderWidth: 1, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  historyItemIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  historyItemCopy: { flex: 1 },
+  historyItemTitle: { fontSize: 12, fontWeight: '700' },
+  historyItemDate: { fontSize: 10, marginTop: 4 },
+  activeChatDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.cyan },
+  historyEmpty: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, paddingVertical: 36 },
+  historyEmptyIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: '#00E5FF14', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  historyEmptyText: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  historyLoading: { minHeight: 120, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
 });

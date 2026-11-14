@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
@@ -29,10 +29,14 @@ export default function RoadmapScreen() {
   const { user } = useAuth();
   const { completedByItemId, hasPendingSync, isLoading, refresh } = useLearningProgress();
   const profileFocus = getInitialFocus(user?.user_metadata?.specialization);
-  const [selectedFocus, setSelectedFocus] = useState<FocusId>(profileFocus);
-  useEffect(() => {
-    setSelectedFocus(profileFocus);
-  }, [profileFocus, user?.id]);
+  const [focusSelection, setFocusSelection] = useState<{
+    userId: string | undefined;
+    profileFocus: FocusId;
+    selectedFocus: FocusId;
+  }>({ userId: user?.id, profileFocus, selectedFocus: profileFocus });
+  const selectedFocus = focusSelection.userId === user?.id && focusSelection.profileFocus === profileFocus
+    ? focusSelection.selectedFocus
+    : profileFocus;
   const focus = FOCUS_AREAS.find((item) => item.id === selectedFocus) ?? FOCUS_AREAS[0];
   const modules = LEARNING_MODULES[selectedFocus];
   const completedCount = useMemo(
@@ -43,7 +47,7 @@ export default function RoadmapScreen() {
   const perFocusProgress = (focusId: FocusId) => {
     const items = LEARNING_MODULES[focusId];
     const done = items.filter((item) => completedByItemId[getLearningItemId(focusId, item.id)]).length;
-    return `${done}/10`;
+    return `${done}/${items.length}`;
   };
 
   return (
@@ -70,7 +74,7 @@ export default function RoadmapScreen() {
                   { backgroundColor: colors.surface, borderColor: selected ? COLORS.cyan : colors.cardBorder },
                   selected && styles.focusChipSelected,
                 ]}
-                onPress={() => setSelectedFocus(item.id)}
+                onPress={() => setFocusSelection({ userId: user?.id, profileFocus, selectedFocus: item.id })}
                 activeOpacity={0.75}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
@@ -95,7 +99,7 @@ export default function RoadmapScreen() {
             <View style={[styles.fill, { width: `${progress}%` }]} />
           </View>
           <View style={styles.summaryBottom}>
-            <Text style={[styles.summaryNote, { color: colors.textSecondary }]}>{completedCount} / 10 {t('modulesCompleted')}</Text>
+            <Text style={[styles.summaryNote, { color: colors.textSecondary }]}>{completedCount} / {modules.length} {t('modulesCompleted')}</Text>
             <Text style={[styles.summaryNote, { color: colors.textMuted }]}>{t('moduleReading')}</Text>
           </View>
         </View>
@@ -113,7 +117,7 @@ export default function RoadmapScreen() {
         <View style={styles.focusDescription}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t(FOCUS_KEYS[focus.id])}</Text>
-            <Text style={[styles.moduleCount, { color: colors.textMuted }]}>10 {t('moduleCount')}</Text>
+            <Text style={[styles.moduleCount, { color: colors.textMuted }]}>{modules.length} {t('moduleCount')}</Text>
           </View>
           <Text style={[styles.focusDescriptionText, { color: colors.textSecondary }]}>{focus.description}</Text>
         </View>

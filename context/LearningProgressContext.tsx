@@ -1,7 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
-import { ALL_LEARNING_MODULES, getLearningItemId, type FocusId } from '@/constants/learningModules';
+import {
+  ALL_LEARNING_MODULES,
+  getLearningItemId,
+  getLearningPracticeItemId,
+  getLearningQuizItemId,
+  type FocusId,
+} from '@/constants/learningModules';
 import { useAuth } from '@/context/AuthContext';
 
 type StoredProgress = {
@@ -16,12 +22,18 @@ type LearningProgressValue = {
   hasPendingSync: boolean;
   refresh: () => Promise<void>;
   setModuleCompleted: (focusId: FocusId, moduleId: string, completed: boolean) => Promise<'synced' | 'local' | 'failed'>;
+  setModuleQuizPassed: (focusId: FocusId, moduleId: string, passed: boolean) => Promise<'synced' | 'local' | 'failed'>;
+  setModulePracticeCompleted: (focusId: FocusId, moduleId: string, completed: boolean) => Promise<'synced' | 'local' | 'failed'>;
 };
 
 const STORAGE_PREFIX = 'cyberhub.learningProgress.v1';
 const EMPTY_STORED: StoredProgress = { completed: {}, pending: {} };
 const LearningProgressContext = createContext<LearningProgressValue | null>(null);
-const ALL_ITEM_IDS = ALL_LEARNING_MODULES.map(({ focusId, item }) => getLearningItemId(focusId, item.id));
+const ALL_ITEM_IDS = ALL_LEARNING_MODULES.flatMap(({ focusId, item }) => [
+  getLearningItemId(focusId, item.id),
+  getLearningQuizItemId(focusId, item.id),
+  getLearningPracticeItemId(focusId, item.id),
+]);
 const storageQueues = new Map<string, Promise<void>>();
 
 function storageKey(userId: string | null) {
@@ -156,8 +168,7 @@ export function LearningProgressProvider({ children }: { children: ReactNode }) 
     return () => { loadVersion.current += 1; };
   }, [refresh]);
 
-  const setModuleCompleted = useCallback(async (focusId: FocusId, moduleId: string, completed: boolean) => {
-    const itemId = getLearningItemId(focusId, moduleId);
+  const setItemCompleted = useCallback(async (itemId: string, completed: boolean) => {
     if (busyItems.current.has(itemId)) return 'failed' as const;
     busyItems.current.add(itemId);
     setSavingItemIds((current) => [...current, itemId]);
@@ -200,6 +211,19 @@ export function LearningProgressProvider({ children }: { children: ReactNode }) 
     }
   }, [userId]);
 
+  const setModuleCompleted = useCallback(
+    (focusId: FocusId, moduleId: string, completed: boolean) => setItemCompleted(getLearningItemId(focusId, moduleId), completed),
+    [setItemCompleted],
+  );
+  const setModuleQuizPassed = useCallback(
+    (focusId: FocusId, moduleId: string, passed: boolean) => setItemCompleted(getLearningQuizItemId(focusId, moduleId), passed),
+    [setItemCompleted],
+  );
+  const setModulePracticeCompleted = useCallback(
+    (focusId: FocusId, moduleId: string, completed: boolean) => setItemCompleted(getLearningPracticeItemId(focusId, moduleId), completed),
+    [setItemCompleted],
+  );
+
   const value = useMemo(() => ({
     completedByItemId,
     isLoading,
@@ -207,7 +231,9 @@ export function LearningProgressProvider({ children }: { children: ReactNode }) 
     hasPendingSync,
     refresh,
     setModuleCompleted,
-  }), [completedByItemId, isLoading, savingItemIds, hasPendingSync, refresh, setModuleCompleted]);
+    setModuleQuizPassed,
+    setModulePracticeCompleted,
+  }), [completedByItemId, isLoading, savingItemIds, hasPendingSync, refresh, setModuleCompleted, setModuleQuizPassed, setModulePracticeCompleted]);
 
   return <LearningProgressContext.Provider value={value}>{children}</LearningProgressContext.Provider>;
 }

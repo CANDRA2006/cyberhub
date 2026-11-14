@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { useAuth } from '@/context/AuthContext';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { CyberMascot } from '@/components/CyberMascot';
 import { useTheme } from '@/context/ThemeContext';
 import { getFriendlyAuthError } from '@/lib/authErrors';
 import GoogleAuthButton from '@/components/GoogleAuthButton';
@@ -158,7 +159,7 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.languageNav}><LanguagePicker /></View>
-        <View style={styles.brand}><View style={styles.logo}><Feather name="shield" size={25} color={COLORS.cyan} /></View><Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text></View>
+        <View style={styles.brand}><CyberMascot size={58} /><View style={styles.logo}><Feather name="shield" size={25} color={COLORS.cyan} /></View><Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text></View>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
           {confirmationEmail ? <>
             <View style={styles.confirmIcon}><Feather name="mail" size={25} color={COLORS.cyan} /></View>

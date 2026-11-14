@@ -8,6 +8,7 @@ import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { CyberMascot } from '@/components/CyberMascot';
 import { getFriendlyAuthError } from '@/lib/authErrors';
 import GoogleAuthButton from '@/components/GoogleAuthButton';
 
@@ -89,7 +90,7 @@ export default function LoginScreen() {
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.languageNav}><LanguagePicker /></View>
-        <View style={styles.brand}><View style={styles.logo}><Feather name="shield" size={27} color={COLORS.cyan} /></View><Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text><Text style={[styles.tagline, { color: colors.textSecondary }]}>{t('auth_subtitle')}</Text></View>
+        <View style={styles.brand}><CyberMascot size={70} /><View style={styles.logo}><Feather name="shield" size={27} color={COLORS.cyan} /></View><Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text><Text style={[styles.tagline, { color: colors.textSecondary }]}>{t('auth_subtitle')}</Text></View>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>{isResetMode ? t('forgot_password') : t('login_title')}</Text>
           {isResetMode && <Text style={[styles.resetDescription, { color: colors.textSecondary }]}>{t('forgot_password_sent')}</Text>}

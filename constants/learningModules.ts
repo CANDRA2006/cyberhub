@@ -1,3 +1,6 @@
+import { LEARNING_QUIZZES, type LearningQuiz } from '@/constants/learningQuizzes';
+import { LEARNING_REFERENCES, type JournalReference } from '@/constants/learningReferences';
+
 export type FocusId = 'WebSec' | 'Forensics' | 'Crypto' | 'NetworkSec';
 
 export type LearningModule = {
@@ -5,6 +8,8 @@ export type LearningModule = {
   title: string;
   summary: string;
   minutes: number;
+  quiz: LearningQuiz;
+  references: JournalReference[];
   objective: string;
   sections: { title: string; paragraphs: string[] }[];
   practice: string;
@@ -26,18 +31,24 @@ const module = (
   second: string,
   practice: string,
   minutes = 8,
-): LearningModule => ({
-  id,
-  title,
-  summary,
-  minutes,
-  objective,
-  sections: [
-    { title: 'Konsep utama', paragraphs: [first] },
-    { title: 'Penerapan yang aman', paragraphs: [second] },
-  ],
-  practice,
-});
+): LearningModule => {
+  const references = LEARNING_REFERENCES[id];
+  if (!references?.length) throw new Error(`Missing journal reference for learning module: ${id}`);
+  return {
+    id,
+    title,
+    summary,
+    minutes,
+    quiz: LEARNING_QUIZZES[id],
+    references,
+    objective,
+    sections: [
+      { title: 'Konsep utama', paragraphs: [first] },
+      { title: 'Penerapan yang aman', paragraphs: [second] },
+    ],
+    practice,
+  };
+};
 
 export const LEARNING_MODULES: Record<FocusId, LearningModule[]> = {
   WebSec: [
@@ -100,6 +111,14 @@ export const ALL_LEARNING_MODULES = FOCUS_AREAS.flatMap((focus) =>
 
 export function getLearningItemId(focusId: FocusId, moduleId: string) {
   return `curriculum:${focusId}:${moduleId}`;
+}
+
+export function getLearningQuizItemId(focusId: FocusId, moduleId: string) {
+  return `${getLearningItemId(focusId, moduleId)}:quiz`;
+}
+
+export function getLearningPracticeItemId(focusId: FocusId, moduleId: string) {
+  return `${getLearningItemId(focusId, moduleId)}:practice`;
 }
 
 export function isFocusId(value: string): value is FocusId {
