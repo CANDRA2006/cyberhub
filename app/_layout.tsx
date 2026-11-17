@@ -10,6 +10,7 @@ import { LearningProgressProvider } from '@/context/LearningProgressContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import i18n from '@/constants/i18n';
+import { normalizeLanguage, type Language } from '@/constants/translations';
 import 'react-native-reanimated';
 
 export { ErrorBoundary } from 'expo-router';
@@ -19,7 +20,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 export { useTheme as useCyberTheme } from '@/context/ThemeContext';
 export { LIGHT_COLORS };
 
-export const ThemeContext = createContext({ isDark: true, language: 'ID' as 'ID' | 'EN' | 'ZH' });
+export const ThemeContext = createContext({ isDark: true, language: 'ID' as Language });
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -52,7 +53,10 @@ function AppNavigator() {
     dark: theme === 'dark',
     colors: { ...DarkTheme.colors, background: colors.background, card: colors.surface, text: colors.textPrimary, border: colors.cardBorder, primary: COLORS.cyan, notification: COLORS.emerald },
   };
-  const legacyTheme = useMemo(() => ({ isDark: theme === 'dark', language: ({ id: 'ID', en: 'EN', zh: 'ZH' } as const)[language as 'id' | 'en' | 'zh'] ?? 'ID' }), [theme, language]);
+  const legacyTheme = useMemo(() => ({
+    isDark: theme === 'dark',
+    language: normalizeLanguage(language),
+  }), [theme, language]);
 
   useEffect(() => {
     if (isReady) void SplashScreen.hideAsync();

@@ -1,9 +1,8 @@
-import { useContext, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useContext, useState, useMemo } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
-import * as Linking from 'expo-linking';
+import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import {
@@ -12,27 +11,43 @@ import {
   getLearningPracticeItemId,
   getLearningQuizItemId,
   isFocusId,
-  LEARNING_MODULES,
 } from '@/constants/learningModules';
+import { getLocalizedLearningModule, getLocalizedLearningModules } from '@/constants/localizedModules';
 import { ThemeContext } from '@/app/_layout';
 import { translate } from '@/constants/translations';
 import { useLearningProgress } from '@/context/LearningProgressContext';
+import MicroPressable from '@/components/MicroPressable';
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
 export default function LearningModuleScreen() {
-  const { focus: focusParam, module: moduleParam } = useLocalSearchParams<{ focus?: string | string[]; module?: string | string[] }>();
+  const { focus: focusParam, module: moduleParam } = useLocalSearchParams<{
+    focus?: string | string[];
+    module?: string | string[];
+  }>();
   const focusId = firstParam(focusParam);
   const moduleId = firstParam(moduleParam);
   const validFocus = focusId && isFocusId(focusId) ? focusId : null;
-  const moduleList = validFocus ? LEARNING_MODULES[validFocus] : [];
-  const item = moduleList.find((module) => module.id === moduleId);
-  const focus = FOCUS_AREAS.find((area) => area.id === validFocus);
+
   const { isDark, language } = useContext(ThemeContext);
   const colors = isDark ? COLORS : LIGHT_COLORS;
   const t = (key: string) => translate(language, key);
+
+  const moduleList = useMemo(
+    () => (validFocus ? getLocalizedLearningModules(validFocus, language) : []),
+    [validFocus, language],
+  );
+
+  const item = useMemo(
+    () => (validFocus && moduleId ? getLocalizedLearningModule(validFocus, moduleId, language) : undefined),
+    [validFocus, moduleId, language],
+  );
+
+  const focus = FOCUS_AREAS.find((area) => area.id === validFocus);
+  const focusTitle = focus ? t(`focus${focus.id}`) : '';
+
   const {
     completedByItemId,
     savingItemIds,
@@ -41,38 +56,46 @@ export default function LearningModuleScreen() {
     setModuleQuizPassed,
     setModulePracticeCompleted,
   } = useLearningProgress();
+
   const itemKey = validFocus && item ? getLearningItemId(validFocus, item.id) : '';
   const quizKey = validFocus && item ? getLearningQuizItemId(validFocus, item.id) : '';
   const practiceKey = validFocus && item ? getLearningPracticeItemId(validFocus, item.id) : '';
+
   const completed = Boolean(itemKey && completedByItemId[itemKey]);
   const saving = savingItemIds.includes(itemKey);
   const quizPassed = Boolean(quizKey && completedByItemId[quizKey]);
   const exerciseCompleted = Boolean(practiceKey && completedByItemId[practiceKey]);
   const savingQuiz = savingItemIds.includes(quizKey);
   const savingPractice = savingItemIds.includes(practiceKey);
+
   const [answerState, setAnswerState] = useState<{
     itemKey: string;
     selectedAnswer: number | null;
     feedback: 'correct' | 'retry' | null;
   }>({ itemKey: '', selectedAnswer: null, feedback: null });
+
   const selectedAnswer = answerState.itemKey === itemKey ? answerState.selectedAnswer : null;
   const answerFeedback = answerState.itemKey === itemKey ? answerState.feedback : null;
+
   const [saveNotice, setSaveNotice] = useState<{ itemKey: string; savedLocally: boolean; failed: boolean }>({
     itemKey: '',
     savedLocally: false,
     failed: false,
   });
-  const savedLocally = saveNotice.itemKey === itemKey && saveNotice.savedLocally;
-  const saveFailed = saveNotice.itemKey === itemKey && saveNotice.failed;
 
   if (!validFocus || !item || !focus) {
     return (
       <SafeAreaView style={[styles.screen, styles.notFound, { backgroundColor: colors.background }]} edges={['top', 'bottom']}>
-        <Feather name="book-open" size={26} color={COLORS.cyan} />
+        <Feather name="book-open" size={28} color={COLORS.cyan} />
         <Text style={[styles.notFoundTitle, { color: colors.textPrimary }]}>{t('moduleNotFound')}</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()} accessibilityRole="button">
+        <MicroPressable
+          haptic
+          style={styles.backButton}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+        >
           <Text style={styles.backButtonText}>{t('backToRoadmap')}</Text>
-        </TouchableOpacity>
+        </MicroPressable>
       </SafeAreaView>
     );
   }
@@ -81,6 +104,7 @@ export default function LearningModuleScreen() {
     const result = await setModuleCompleted(validFocus, item.id, !completed);
     setSaveNotice({ itemKey, savedLocally: result === 'local', failed: result === 'failed' });
   };
+
   const onSubmitAnswer = async () => {
     if (selectedAnswer === null) {
       setAnswerState({ itemKey, selectedAnswer: null, feedback: 'retry' });
@@ -94,272 +118,414 @@ export default function LearningModuleScreen() {
     const result = await setModuleQuizPassed(validFocus, item.id, true);
     setSaveNotice({ itemKey, savedLocally: result === 'local', failed: result === 'failed' });
   };
+
   const onToggleExercise = async () => {
     const result = await setModulePracticeCompleted(validFocus, item.id, !exerciseCompleted);
     setSaveNotice({ itemKey, savedLocally: result === 'local', failed: result === 'failed' });
   };
-  const nextModule = moduleList[moduleList.findIndex((module) => module.id === item.id) + 1];
+
+  const moduleIndex = moduleList.findIndex((m) => m.id === item.id);
+  const nextModule = moduleList[moduleIndex + 1];
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top', 'bottom']}>
-      <View style={[styles.topbar, { borderBottomColor: colors.cardBorder }]}>
-        <TouchableOpacity style={[styles.backIcon, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('backToRoadmap')}>
-          <Feather name="arrow-left" size={19} color={colors.textPrimary} />
-        </TouchableOpacity>
-        <View style={styles.breadcrumb}>
-          <Text numberOfLines={1} style={[styles.focusLabel, { color: COLORS.cyan }]}>{focus.title}</Text>
-          <Text style={[styles.breadcrumbLabel, { color: colors.textMuted }]}>{t('moduleReading')}</Text>
-        </View>
-        {completed && <Feather name="check-circle" size={20} color={COLORS.emerald} />}
-      </View>
-
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeInDown.duration(300)} style={styles.moduleIntro}>
-          <View style={[styles.moduleBadge, { backgroundColor: '#00E5FF12' }]}>
-            <Feather name="book-open" size={16} color={COLORS.cyan} />
-            <Text style={styles.moduleBadgeText}>{t('focusModuleNumber')} {String(moduleList.findIndex((module) => module.id === item.id) + 1).padStart(2, '0')} / {moduleList.length}</Text>
-          </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{item.title}</Text>
-          <Text style={[styles.summary, { color: colors.textSecondary }]}>{item.summary}</Text>
-          <View style={styles.readingTime}>
-            <Feather name="clock" size={14} color={colors.textMuted} />
-            <Text style={[styles.readingTimeText, { color: colors.textMuted }]}>{item.minutes} {t('minutes')}</Text>
-          </View>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(280).delay(45)} style={[styles.objective, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <View style={styles.objectiveTitleRow}>
-            <Feather name="target" size={16} color={COLORS.cyan} />
-            <Text style={[styles.objectiveTitle, { color: colors.textPrimary }]}>{t('learningObjective')}</Text>
-          </View>
-          <Text style={[styles.objectiveText, { color: colors.textSecondary }]}>{item.objective}</Text>
-        </Animated.View>
-
-        {item.sections.map((section, sectionIndex) => (
-          <Animated.View key={section.title} entering={FadeInDown.duration(260).delay(85 + sectionIndex * 55)} style={styles.section}>
-            <View style={styles.sectionHeading}>
-              <View style={[styles.sectionNumber, { backgroundColor: colors.surface }]}>
-                <Text style={styles.sectionNumberText}>{String(sectionIndex + 1).padStart(2, '0')}</Text>
-              </View>
-              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{section.title}</Text>
-            </View>
-            {section.paragraphs.map((paragraph, paragraphIndex) => (
-              <Text key={`${section.title}-${paragraphIndex}`} style={[styles.paragraph, { color: colors.textSecondary }]}>{paragraph}</Text>
-            ))}
-          </Animated.View>
-        ))}
-
-        <Animated.View entering={FadeInDown.duration(280).delay(170)} style={[styles.referenceCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <View style={styles.objectiveTitleRow}>
-            <Feather name="book-open" size={16} color={COLORS.cyan} />
-            <Text style={[styles.objectiveTitle, { color: colors.textPrimary }]}>{t('journalReferences')}</Text>
-          </View>
-          <Text style={[styles.referenceHint, { color: colors.textMuted }]}>{t('referenceDoiHint')}</Text>
-          {item.references.map((citation) => (
-            <View key={citation.doi} style={[styles.referenceItem, { borderTopColor: colors.cardBorder }]}>
-              <Text style={[styles.referenceTitle, { color: colors.textPrimary }]}>{citation.title}</Text>
-              <Text style={[styles.referenceMeta, { color: colors.textSecondary }]}>{citation.journal} · {citation.year}</Text>
-              <TouchableOpacity
-                style={styles.doiLink}
-                onPress={() => void Linking.openURL(`https://doi.org/${citation.doi}`).catch(() => undefined)}
-                activeOpacity={0.7}
-                accessibilityRole="link"
-                accessibilityLabel={`${t('openJournal')}: ${citation.title}`}
-              >
-                <Text style={styles.doiText}>DOI: {citation.doi}</Text>
-                <Feather name="external-link" size={13} color={COLORS.cyan} />
-              </TouchableOpacity>
-            </View>
-          ))}
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(280).delay(210)} style={[styles.quiz, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <View style={styles.objectiveTitleRow}>
-            <Feather name="help-circle" size={16} color={COLORS.cyan} />
-            <Text style={[styles.objectiveTitle, { color: colors.textPrimary }]}>{t('quizTitle')}</Text>
-          </View>
-          <Text style={[styles.quizPrompt, { color: colors.textSecondary }]}>{item.quiz.question}</Text>
-          <Text style={[styles.quizHint, { color: colors.textMuted }]}>{t('quizPrompt')}</Text>
-          <View style={styles.quizOptions} accessibilityRole="radiogroup">
-            {item.quiz.options.map((option, optionIndex) => {
-              const selected = selectedAnswer === optionIndex;
-              const correctOption = optionIndex === item.quiz.correctOptionIndex;
-              const showCorrect = quizPassed && correctOption;
-              const showIncorrect = answerFeedback === 'retry' && selected && selectedAnswer !== null;
-              return (
-                <TouchableOpacity
-                  key={`${item.id}-option-${optionIndex}`}
-                  style={[
-                    styles.quizOption,
-                    { backgroundColor: colors.background, borderColor: colors.cardBorder },
-                    selected && { backgroundColor: '#00E5FF12', borderColor: COLORS.cyan },
-                    showCorrect && { backgroundColor: '#10B98112', borderColor: COLORS.emerald },
-                    showIncorrect && { backgroundColor: '#EF444412', borderColor: COLORS.danger },
-                  ]}
-                  onPress={() => {
-                    setAnswerState({ itemKey, selectedAnswer: optionIndex, feedback: null });
-                  }}
-                  disabled={quizPassed || savingQuiz}
-                  activeOpacity={0.75}
-                  accessibilityRole="radio"
-                  accessibilityLabel={option}
-                  accessibilityState={{ checked: selected || showCorrect, disabled: quizPassed || savingQuiz }}
-                >
-                  <View style={[styles.quizOptionMarker, { borderColor: selected ? COLORS.cyan : colors.cardBorder }]}>
-                    <Text style={[styles.quizOptionLetter, { color: selected ? COLORS.cyan : colors.textMuted }]}>{String.fromCharCode(65 + optionIndex)}</Text>
-                  </View>
-                  <Text style={[styles.quizOptionText, { color: colors.textSecondary }]}>{option}</Text>
-                  {showCorrect && <Feather name="check-circle" size={17} color={COLORS.emerald} />}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-          {!quizPassed && (
-            <TouchableOpacity
-              style={[styles.quizSubmit, { backgroundColor: COLORS.cyan }, (savingQuiz || selectedAnswer === null) && styles.disabled]}
-              onPress={() => void onSubmitAnswer()}
-              disabled={savingQuiz}
-              activeOpacity={0.8}
+        {/* Centered Desktop Responsive Container */}
+        <View style={styles.shell}>
+          {/* Top Bar with Breadcrumbs - Now INSIDE shell for perfect desktop alignment */}
+          <View style={[styles.topbar, { borderBottomColor: colors.cardBorder }]}>
+            <MicroPressable
+              haptic
+              hapticType="selection"
+              style={[styles.backIcon, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              onPress={() => router.back()}
               accessibilityRole="button"
-              accessibilityState={{ disabled: savingQuiz, busy: savingQuiz }}
+              accessibilityLabel={t('backToRoadmap')}
             >
-              {savingQuiz ? <ActivityIndicator color={COLORS.background} /> : <Text style={styles.quizSubmitText}>{t('checkAnswer')}</Text>}
-            </TouchableOpacity>
-          )}
-          {answerFeedback === 'retry' && !quizPassed && (
-            <Text style={[styles.quizFeedback, { color: colors.textMuted }]}>{selectedAnswer === null ? t('selectQuizAnswer') : t('quizTryAgain')}</Text>
-          )}
-          {quizPassed && (
-            <View style={styles.quizResult} accessibilityRole="alert">
-              <Feather name="check-circle" size={17} color={COLORS.emerald} />
-              <View style={styles.quizResultCopy}>
-                <Text style={[styles.quizResultTitle, { color: COLORS.emerald }]}>{t('quizCorrect')}</Text>
-                <Text style={[styles.quizResultText, { color: colors.textSecondary }]}>{item.quiz.explanation}</Text>
+              <Feather name="arrow-left" size={19} color={colors.textPrimary} />
+            </MicroPressable>
+            <View style={styles.breadcrumb}>
+              <Text numberOfLines={1} style={[styles.focusLabel, { color: COLORS.cyan }]}>
+                {focusTitle}
+              </Text>
+              <Text style={[styles.breadcrumbLabel, { color: colors.textMuted }]}>{t('moduleReading')}</Text>
+            </View>
+            {completed ? (
+              <View style={[styles.completedPill, { backgroundColor: '#10B98118' }]}>
+                <Feather name="check" size={14} color={COLORS.emerald} />
+                <Text style={styles.completedPillText}>{t('moduleRead')}</Text>
+              </View>
+            ) : (
+              <View style={{ width: 38 }} />
+            )}
+          </View>
+
+          {/* Module Heading Hero Box */}
+          <Animated.View
+            entering={FadeInDown.duration(280)}
+            style={[styles.heroCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+          >
+            <View style={styles.moduleBadgeRow}>
+              <View style={[styles.moduleBadge, { backgroundColor: '#00E5FF14' }]}>
+                <Feather name="book-open" size={14} color={COLORS.cyan} />
+                <Text style={styles.moduleBadgeText}>
+                  {t('focusModuleNumber')} {String(moduleIndex + 1).padStart(2, '0')} / {moduleList.length}
+                </Text>
+              </View>
+              <View style={styles.readingTime}>
+                <Feather name="clock" size={13} color={colors.textMuted} />
+                <Text style={[styles.readingTimeText, { color: colors.textMuted }]}>
+                  {item.minutes} {t('minutes')}
+                </Text>
               </View>
             </View>
+
+            <Text style={[styles.title, { color: colors.textPrimary }]}>{item.title}</Text>
+            <Text style={[styles.summary, { color: colors.textSecondary }]}>{item.summary}</Text>
+          </Animated.View>
+
+          {/* Learning Objective Box */}
+          <Animated.View
+            entering={FadeInDown.duration(260).delay(40)}
+            style={[styles.contentCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+          >
+            <View style={styles.cardHeaderRow}>
+              <View style={[styles.cardIconWrap, { backgroundColor: '#00E5FF14' }]}>
+                <Feather name="target" size={16} color={COLORS.cyan} />
+              </View>
+              <Text style={[styles.cardSectionTitle, { color: colors.textPrimary }]}>
+                {t('learningObjective')}
+              </Text>
+            </View>
+            <Text style={[styles.objectiveText, { color: colors.textSecondary }]}>{item.objective}</Text>
+          </Animated.View>
+
+          {/* Content Sections - Uniform Card Wrappers */}
+          {item.sections.map((section, sIndex) => (
+            <Animated.View
+              key={section.title}
+              entering={FadeInDown.duration(260).delay(70 + sIndex * 50)}
+              style={[styles.contentCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+            >
+              <View style={styles.cardHeaderRow}>
+                <View style={[styles.cardIconWrap, { backgroundColor: '#00E5FF14' }]}>
+                  <Text style={styles.sectionNumberText}>{String(sIndex + 1).padStart(2, '0')}</Text>
+                </View>
+                <Text style={[styles.cardSectionTitle, { color: colors.textPrimary }]}>{section.title}</Text>
+              </View>
+              {section.paragraphs.map((paragraph, pIndex) => (
+                <Text
+                  key={`${section.title}-${pIndex}`}
+                  style={[styles.paragraph, { color: colors.textSecondary }]}
+                >
+                  {paragraph}
+                </Text>
+              ))}
+            </Animated.View>
+          ))}
+
+          {/* Practice Task Box */}
+          <Animated.View
+            entering={FadeInDown.duration(260).delay(170)}
+            style={[styles.contentCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+          >
+            <View style={styles.cardHeaderRow}>
+              <View style={[styles.cardIconWrap, { backgroundColor: '#00E5FF14' }]}>
+                <Feather name="terminal" size={16} color={COLORS.cyan} />
+              </View>
+              <Text style={[styles.cardSectionTitle, { color: colors.textPrimary }]}>{t('tryItSafely')}</Text>
+            </View>
+            <Text style={[styles.practiceText, { color: colors.textSecondary }]}>{item.practice}</Text>
+
+            <MicroPressable
+              haptic
+              hapticType="selection"
+              onPress={onToggleExercise}
+              style={[
+                styles.checkboxRow,
+                { borderColor: colors.cardBorder, backgroundColor: colors.background },
+                exerciseCompleted && { backgroundColor: isDark ? '#10B98114' : '#10B98122', borderColor: COLORS.emerald },
+              ]}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  { borderColor: exerciseCompleted ? COLORS.emerald : colors.cardBorder },
+                  exerciseCompleted && { backgroundColor: COLORS.emerald },
+                ]}
+              >
+                {exerciseCompleted && <Feather name="check" size={13} color={COLORS.background} />}
+              </View>
+              <Text style={[styles.checkboxLabel, { color: colors.textPrimary }]}>
+                {exerciseCompleted ? t('exerciseComplete') : t('markExerciseComplete')}
+              </Text>
+              {savingPractice && <ActivityIndicator size="small" color={COLORS.cyan} />}
+            </MicroPressable>
+          </Animated.View>
+
+          {/* Quick Quiz Section Box */}
+          <Animated.View
+            entering={FadeInDown.duration(260).delay(210)}
+            style={[styles.contentCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+          >
+            <View style={styles.cardHeaderRow}>
+              <View style={[styles.cardIconWrap, { backgroundColor: '#00E5FF14' }]}>
+                <Feather name="help-circle" size={16} color={COLORS.cyan} />
+              </View>
+              <Text style={[styles.cardSectionTitle, { color: colors.textPrimary }]}>{t('quizTitle')}</Text>
+            </View>
+            <Text style={[styles.quizQuestion, { color: colors.textPrimary }]}>{item.quiz.question}</Text>
+
+            <View style={styles.quizOptions}>
+              {item.quiz.options.map((option, optIndex) => {
+                const isSelected = selectedAnswer === optIndex;
+                const isCorrect = answerFeedback === 'correct' && optIndex === item.quiz.correctOptionIndex;
+                const isWrong = answerFeedback === 'retry' && isSelected && optIndex !== item.quiz.correctOptionIndex;
+
+                return (
+                  <MicroPressable
+                    key={optIndex}
+                    haptic
+                    hapticType="selection"
+                    style={[
+                      styles.quizOption,
+                      { borderColor: isSelected ? COLORS.cyan : colors.cardBorder, backgroundColor: colors.background },
+                      isCorrect && { borderColor: COLORS.emerald, backgroundColor: '#10B98118' },
+                      isWrong && { borderColor: COLORS.danger, backgroundColor: '#EF444418' },
+                    ]}
+                    onPress={() => setAnswerState({ itemKey, selectedAnswer: optIndex, feedback: null })}
+                  >
+                    <View
+                      style={[
+                        styles.quizRadio,
+                        { borderColor: isSelected ? COLORS.cyan : colors.textMuted },
+                        isSelected && { backgroundColor: COLORS.cyan },
+                      ]}
+                    />
+                    <Text style={[styles.quizOptionText, { color: colors.textPrimary }]}>{option}</Text>
+                  </MicroPressable>
+                );
+              })}
+            </View>
+
+            {answerFeedback === 'correct' ? (
+              <View style={[styles.feedbackBox, { backgroundColor: '#10B98118', borderColor: COLORS.emerald }]}>
+                <Feather name="check" size={16} color={COLORS.emerald} />
+                <Text style={[styles.feedbackText, { color: COLORS.emerald }]}>
+                  {t('quizCorrect')} {item.quiz.explanation}
+                </Text>
+              </View>
+            ) : answerFeedback === 'retry' ? (
+              <View style={[styles.feedbackBox, { backgroundColor: '#EF444418', borderColor: COLORS.danger }]}>
+                <Feather name="alert-circle" size={16} color={COLORS.danger} />
+                <Text style={[styles.feedbackText, { color: COLORS.danger }]}>{t('quizTryAgain')}</Text>
+              </View>
+            ) : null}
+
+            <MicroPressable
+              haptic
+              hapticType="medium"
+              style={[styles.quizSubmit, { backgroundColor: COLORS.cyan }]}
+              onPress={onSubmitAnswer}
+              disabled={selectedAnswer === null || savingQuiz}
+            >
+              {savingQuiz ? (
+                <ActivityIndicator size="small" color={COLORS.background} />
+              ) : (
+                <Text style={styles.quizSubmitText}>{t('checkAnswer')}</Text>
+              )}
+            </MicroPressable>
+          </Animated.View>
+
+          {/* Mark As Read Button */}
+          <MicroPressable
+            haptic
+            hapticType="medium"
+            scaleDownTo={0.985}
+            style={[
+              styles.completeButton,
+              { backgroundColor: completed ? '#10B9811C' : COLORS.cyan, borderColor: completed ? COLORS.emerald : COLORS.cyan },
+            ]}
+            onPress={onToggleCompletion}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color={completed ? COLORS.emerald : COLORS.background} />
+            ) : (
+              <>
+                <Feather
+                  name={completed ? 'check-circle' : 'circle'}
+                  size={18}
+                  color={completed ? COLORS.emerald : COLORS.background}
+                />
+                <Text
+                  style={[
+                    styles.completeButtonText,
+                    { color: completed ? COLORS.emerald : COLORS.background },
+                  ]}
+                >
+                  {completed ? t('moduleRead') : t('markAsRead')}
+                </Text>
+              </>
+            )}
+          </MicroPressable>
+
+          {/* Next Module Shortcut Card */}
+          {nextModule && (
+            <MicroPressable
+              haptic
+              hapticType="light"
+              style={[styles.nextCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              onPress={() => router.replace(`/learning/${validFocus}/${nextModule.id}` as any)}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={styles.nextEyebrow}>{t('nextModule')}</Text>
+                <Text style={[styles.nextTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                  {nextModule.title}
+                </Text>
+              </View>
+              <Feather name="arrow-right" size={20} color={COLORS.cyan} />
+            </MicroPressable>
           )}
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.duration(280).delay(250)} style={[styles.practice, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <View style={styles.objectiveTitleRow}>
-            <Feather name="edit-3" size={16} color={COLORS.emerald} />
-            <Text style={[styles.objectiveTitle, { color: colors.textPrimary }]}>{t('tryItSafely')}</Text>
-          </View>
-          <Text style={[styles.objectiveText, { color: colors.textSecondary }]}>{item.practice}</Text>
-          <TouchableOpacity
-            style={[styles.exerciseToggle, { borderTopColor: colors.cardBorder }]}
-            onPress={() => void onToggleExercise()}
-            disabled={savingPractice}
-            activeOpacity={0.75}
-            accessibilityRole="checkbox"
-            accessibilityLabel={exerciseCompleted ? t('exerciseComplete') : t('markExerciseComplete')}
-            accessibilityState={{ checked: exerciseCompleted, disabled: savingPractice, busy: savingPractice }}
-          >
-            <View style={[styles.exerciseCheckbox, { borderColor: exerciseCompleted ? COLORS.emerald : colors.cardBorder, backgroundColor: exerciseCompleted ? COLORS.emerald : colors.background }]}>
-              {savingPractice ? <ActivityIndicator size="small" color={COLORS.cyan} /> : exerciseCompleted && <Feather name="check" size={13} color={COLORS.background} />}
-            </View>
-            <Text style={[styles.exerciseToggleText, { color: exerciseCompleted ? COLORS.emerald : COLORS.cyan }]}>{exerciseCompleted ? t('exerciseComplete') : t('markExerciseComplete')}</Text>
-          </TouchableOpacity>
-        </Animated.View>
-
-        {nextModule && completed && (
-          <TouchableOpacity
-            style={[styles.nextCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-            onPress={() => router.replace(`/learning/${validFocus}/${nextModule.id}` as Href)}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-          >
-            <View style={styles.nextCopy}>
-              <Text style={[styles.nextLabel, { color: colors.textMuted }]}>{t('nextModule')}</Text>
-              <Text style={[styles.nextTitle, { color: colors.textPrimary }]} numberOfLines={2}>{nextModule.title}</Text>
-            </View>
-            <Feather name="arrow-right" size={17} color={COLORS.cyan} />
-          </TouchableOpacity>
-        )}
+        </View>
       </ScrollView>
-
-      <View style={[styles.bottomAction, { backgroundColor: colors.background, borderTopColor: colors.cardBorder }]}>
-        {(savedLocally || hasPendingSync || saveFailed) && (
-          <Text style={[styles.localSaveNotice, { color: saveFailed ? COLORS.danger : colors.textMuted }]}>{saveFailed ? t('progressSaveFailed') : t('progressSavedLocally')}</Text>
-        )}
-        <TouchableOpacity
-          style={[styles.completeButton, completed && { backgroundColor: colors.surface, borderColor: COLORS.emerald }, saving && styles.disabled]}
-          onPress={() => void onToggleCompletion()}
-          disabled={saving}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityState={{ checked: completed, busy: saving }}
-        >
-          {saving ? <ActivityIndicator color={COLORS.background} /> : <Feather name={completed ? 'check-circle' : 'check'} size={17} color={completed ? COLORS.emerald : COLORS.background} />}
-          <Text style={[styles.completeButtonText, completed && { color: COLORS.emerald }]}>{saving ? t('savingProgress') : completed ? t('moduleRead') : t('markAsRead')}</Text>
-        </TouchableOpacity>
-      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  notFound: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  notFoundTitle: { fontSize: 18, fontWeight: '700', marginTop: 12 },
-  backButton: { minHeight: 44, backgroundColor: COLORS.cyan, paddingHorizontal: 18, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
-  backButtonText: { color: COLORS.background, fontSize: 13, fontWeight: '700' },
-  topbar: { minHeight: 60, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  backIcon: { width: 38, height: 38, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  breadcrumb: { flex: 1, minWidth: 0 },
-  focusLabel: { fontSize: 12, fontWeight: '700' },
-  breadcrumbLabel: { fontSize: 10, marginTop: 2 },
-  content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28 },
-  moduleIntro: { marginBottom: 19 },
-  moduleBadge: { alignSelf: 'flex-start', minHeight: 30, paddingHorizontal: 10, borderRadius: 9, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  moduleBadgeText: { color: COLORS.cyan, fontSize: 10, fontWeight: '700', letterSpacing: 0.3 },
-  title: { fontSize: 25, lineHeight: 32, fontWeight: '800', marginTop: 13 },
-  summary: { fontSize: 14, lineHeight: 21, marginTop: 7 },
-  readingTime: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  readingTimeText: { fontSize: 11 },
-  objective: { borderWidth: 1, borderRadius: 14, padding: 15, marginBottom: 21 },
-  objectiveTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  objectiveTitle: { fontSize: 13, fontWeight: '700' },
-  objectiveText: { fontSize: 13, lineHeight: 20, marginTop: 9 },
-  section: { marginBottom: 20 },
-  sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 9 },
-  sectionNumber: { width: 29, height: 29, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  sectionNumberText: { color: COLORS.cyan, fontSize: 10, fontWeight: '800' },
-  sectionTitle: { fontSize: 16, fontWeight: '700', flex: 1 },
-  paragraph: { fontSize: 14, lineHeight: 23, marginTop: 4 },
-  referenceCard: { borderWidth: 1, borderRadius: 14, padding: 15, marginBottom: 18 },
-  referenceHint: { fontSize: 11, lineHeight: 16, marginTop: 6 },
-  referenceItem: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 11, marginTop: 11 },
-  referenceTitle: { fontSize: 12, lineHeight: 18, fontWeight: '700' },
-  referenceMeta: { fontSize: 11, lineHeight: 16, marginTop: 4 },
-  doiLink: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 4 },
-  doiText: { color: COLORS.cyan, fontSize: 11, fontWeight: '700' },
-  practice: { borderWidth: 1, borderRadius: 14, padding: 15, marginTop: 1, marginBottom: 16 },
-  quiz: { borderWidth: 1, borderRadius: 14, padding: 15, marginBottom: 18 },
-  quizPrompt: { fontSize: 14, lineHeight: 21, fontWeight: '600', marginTop: 12 },
-  quizHint: { fontSize: 11, lineHeight: 16, marginTop: 5 },
-  quizOptions: { gap: 8, marginTop: 13 },
-  quizOption: { minHeight: 58, borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  quizOptionMarker: { width: 25, height: 25, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  quizOptionLetter: { fontSize: 10, fontWeight: '800' },
-  quizOptionText: { flex: 1, fontSize: 12, lineHeight: 18 },
-  quizSubmit: { minHeight: 43, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
-  quizSubmitText: { color: COLORS.background, fontSize: 12, fontWeight: '800' },
-  quizFeedback: { fontSize: 11, lineHeight: 16, marginTop: 10 },
-  quizResult: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, marginTop: 13 },
-  quizResultCopy: { flex: 1 },
-  quizResultTitle: { fontSize: 12, fontWeight: '700' },
-  quizResultText: { fontSize: 12, lineHeight: 18, marginTop: 4 },
-  exerciseToggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
-  exerciseCheckbox: { width: 23, height: 23, borderWidth: 1, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  exerciseToggleText: { flex: 1, fontSize: 12, lineHeight: 18, fontWeight: '700' },
-  nextCard: { borderWidth: 1, borderRadius: 13, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  nextCopy: { flex: 1 },
-  nextLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
-  nextTitle: { fontSize: 13, fontWeight: '700', marginTop: 4 },
-  bottomAction: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth },
-  localSaveNotice: { textAlign: 'center', fontSize: 10, marginBottom: 6 },
-  completeButton: { minHeight: 49, borderRadius: 12, paddingHorizontal: 14, backgroundColor: COLORS.cyan, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
-  completeButtonText: { color: COLORS.background, fontSize: 13, fontWeight: '800' },
-  disabled: { opacity: 0.65 },
+  content: { paddingHorizontal: 16, paddingBottom: 60 },
+  shell: {
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+  },
+  topbar: {
+    height: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    marginBottom: 16,
+    paddingVertical: 8,
+  },
+  backIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  breadcrumb: { flex: 1, marginHorizontal: 12 },
+  focusLabel: { fontSize: 13, fontWeight: '700' },
+  breadcrumbLabel: { fontSize: 11, letterSpacing: 0.5 },
+  completedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  completedPillText: {
+    color: COLORS.emerald,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  heroCard: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 14,
+  },
+  moduleBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  moduleBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  moduleBadgeText: { color: COLORS.cyan, fontSize: 11, fontWeight: '800', fontFamily: 'SpaceMono' },
+  readingTime: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  readingTimeText: { fontSize: 12, fontFamily: 'SpaceMono' },
+  title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3, marginBottom: 8, lineHeight: 28 },
+  summary: { fontSize: 14, lineHeight: 21 },
+  contentCard: {
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 14,
+  },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+  },
+  cardIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sectionNumberText: { fontSize: 12, fontWeight: '800', color: COLORS.cyan, fontFamily: 'SpaceMono' },
+  cardSectionTitle: { fontSize: 14, fontWeight: '700', letterSpacing: -0.1 },
+  objectiveText: { fontSize: 13, lineHeight: 20 },
+  paragraph: { fontSize: 13, lineHeight: 21, marginBottom: 8 },
+  practiceText: { fontSize: 13, lineHeight: 20, marginBottom: 14 },
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  checkboxLabel: { flex: 1, fontSize: 13, fontWeight: '600' },
+  quizQuestion: { fontSize: 14, fontWeight: '600', lineHeight: 20, marginBottom: 14 },
+  quizOptions: { gap: 8, marginBottom: 14 },
+  quizOption: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 10, borderWidth: 1 },
+  quizRadio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5 },
+  quizOptionText: { flex: 1, fontSize: 13, lineHeight: 18 },
+  feedbackBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 14 },
+  feedbackText: { flex: 1, fontSize: 12, lineHeight: 17 },
+  quizSubmit: { height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  quizSubmitText: { color: COLORS.background, fontWeight: '800', fontSize: 13 },
+  completeButton: {
+    height: 50,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginTop: 4,
+    marginBottom: 14,
+  },
+  completeButtonText: { fontSize: 14, fontWeight: '800' },
+  nextCard: {
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  nextEyebrow: { color: COLORS.cyan, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  nextTitle: { fontSize: 14, fontWeight: '700', marginTop: 4 },
+  notFound: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  notFoundTitle: { fontSize: 16, fontWeight: '700' },
+  backButton: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: COLORS.cyan },
+  backButtonText: { color: COLORS.background, fontWeight: '700', fontSize: 13 },
 });

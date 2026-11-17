@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +19,7 @@ import { translate } from '@/constants/translations';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { CTF_ROLES, type CtfRole } from '@/constants/dummyData';
+import MicroPressable from '@/components/MicroPressable';
 
 export default function CreateCtfTeamScreen() {
   const { isDark, language } = useContext(ThemeContext);
@@ -44,12 +44,12 @@ export default function CreateCtfTeamScreen() {
 
   const handleSubmit = async () => {
     if (!teamName.trim() || !targetEvent.trim() || selectedRoles.length === 0 || !description.trim() || !contactLink.trim()) {
-      Alert.alert(t('errorTitle'), t('ctf_form_error') !== 'ctf_form_error' ? t('ctf_form_error') : 'Lengkapi semua field yang diperlukan dan pilih minimal 1 role.');
+      Alert.alert(t('errorTitle'), t('ctfFormError'));
       return;
     }
 
     if (!user) {
-      Alert.alert(t('errorTitle'), 'Silakan masuk terlebih dahulu untuk membuat rekrutmen tim.');
+      Alert.alert(t('errorTitle'), t('ctfAuthRequired'));
       return;
     }
 
@@ -65,16 +65,16 @@ export default function CreateCtfTeamScreen() {
       });
 
       if (error) {
-        Alert.alert(t('errorTitle'), t('ctf_publish_error'));
+        Alert.alert(t('errorTitle'), t('errorMessage'));
       } else {
         Alert.alert(
-          'Sukses',
-          'Rekrutmen tim berhasil dipublikasikan!',
+          t('ctfSuccessTitle'),
+          t('ctfSuccessMsg'),
           [{ text: 'OK', onPress: () => router.back() }],
         );
       }
     } catch {
-      Alert.alert(t('errorTitle'), 'Terjadi kesalahan jaringan.');
+      Alert.alert(t('errorTitle'), t('errorMessage'));
     } finally {
       setSubmitting(false);
     }
@@ -86,117 +86,129 @@ export default function CreateCtfTeamScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* Header */}
-        <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} accessibilityLabel="Back">
-            <Feather name="arrow-left" size={20} color={colors.textPrimary} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{t('ctfCreate')}</Text>
-          <View style={styles.backBtn} />
-        </View>
-
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {/* Team Name */}
-          <Text style={[styles.label, { color: colors.textPrimary }]}>Nama Tim *</Text>
-          <TextInput
-            value={teamName}
-            onChangeText={setTeamName}
-            placeholder="Contoh: ByteForce"
-            placeholderTextColor={colors.placeholder}
-            style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary }]}
-            maxLength={50}
-          />
-
-          {/* Target Event */}
-          <Text style={[styles.label, { color: colors.textPrimary }]}>Target Event CTF *</Text>
-          <TextInput
-            value={targetEvent}
-            onChangeText={setTargetEvent}
-            placeholder="Contoh: Kompetisi CTF berikutnya / CTFtime"
-            placeholderTextColor={colors.placeholder}
-            style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary }]}
-            maxLength={60}
-          />
-
-          {/* Roles Needed */}
-          <Text style={[styles.label, { color: colors.textPrimary }]}>{t('ctfLookingFor')} *</Text>
-          <Text style={[styles.hint, { color: colors.textMuted }]}>Pilih spesialisasi yang dicari untuk tim kamu</Text>
-          <View style={styles.rolesRow}>
-            {CTF_ROLES.map((role) => {
-              const isSelected = selectedRoles.includes(role);
-              return (
-                <TouchableOpacity
-                  key={role}
-                  onPress={() => toggleRole(role)}
-                  style={[
-                    styles.roleChip,
-                    {
-                      backgroundColor: isSelected ? COLORS.cyan + '20' : colors.surface,
-                      borderColor: isSelected ? COLORS.cyan : colors.cardBorder,
-                    },
-                  ]}
-                  activeOpacity={0.7}
-                >
-                  {isSelected && <Feather name="check" size={13} color={COLORS.cyan} />}
-                  <Text
-                    style={[
-                      styles.roleChipText,
-                      { color: isSelected ? COLORS.cyan : colors.textSecondary },
-                    ]}
-                  >
-                    {role}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+        <View style={styles.shell}>
+          {/* Header */}
+          <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
+            <MicroPressable
+              haptic
+              hapticType="selection"
+              style={styles.backBtn}
+              onPress={() => router.back()}
+              accessibilityLabel="Back"
+            >
+              <Feather name="arrow-left" size={20} color={colors.textPrimary} />
+            </MicroPressable>
+            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{t('ctfCreate')}</Text>
+            <View style={styles.backBtn} />
           </View>
 
-          {/* Description */}
-          <Text style={[styles.label, { color: colors.textPrimary }]}>Deskripsi & Visi Tim *</Text>
-          <TextInput
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Ceritakan tentang tim, jadwal latihan, target peringkat, dsb."
-            placeholderTextColor={colors.placeholder}
-            multiline
-            numberOfLines={4}
-            textAlignVertical="top"
-            style={[
-              styles.textArea,
-              { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary },
-            ]}
-            maxLength={500}
-          />
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {/* Team Name */}
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('ctfTeamName')} *</Text>
+            <TextInput
+              value={teamName}
+              onChangeText={setTeamName}
+              placeholder={t('ctfTeamNamePlaceholder')}
+              placeholderTextColor={colors.placeholder}
+              style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary }]}
+              maxLength={50}
+            />
 
-          {/* Contact Link */}
-          <Text style={[styles.label, { color: colors.textPrimary }]}>Link Kontak (WhatsApp / Discord) *</Text>
-          <TextInput
-            value={contactLink}
-            onChangeText={setContactLink}
-            placeholder="https://wa.me/628... atau discord.gg/..."
-            placeholderTextColor={colors.placeholder}
-            autoCapitalize="none"
-            keyboardType="url"
-            style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary }]}
-          />
+            {/* Target Event */}
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('ctfTargetEvent')} *</Text>
+            <TextInput
+              value={targetEvent}
+              onChangeText={setTargetEvent}
+              placeholder={t('ctfTargetPlaceholder')}
+              placeholderTextColor={colors.placeholder}
+              style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary }]}
+              maxLength={60}
+            />
 
-          {/* Submit Button */}
-          <TouchableOpacity
-            style={[styles.submitBtn, submitting && styles.btnDisabled]}
-            onPress={handleSubmit}
-            disabled={submitting}
-            activeOpacity={0.8}
-          >
-            {submitting ? (
-              <ActivityIndicator color={COLORS.background} />
-            ) : (
-              <>
-                <Ionicons name="megaphone-outline" size={18} color={COLORS.background} />
-                <Text style={styles.submitBtnText}>Publikasikan Rekrutmen</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </ScrollView>
+            {/* Roles Needed */}
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('ctfLookingFor')} *</Text>
+            <Text style={[styles.hint, { color: colors.textMuted }]}>{t('ctfRolesHint')}</Text>
+            <View style={styles.rolesRow}>
+              {CTF_ROLES.map((role) => {
+                const isSelected = selectedRoles.includes(role);
+                return (
+                  <MicroPressable
+                    key={role}
+                    haptic
+                    hapticType="selection"
+                    scaleDownTo={0.96}
+                    onPress={() => toggleRole(role)}
+                    style={[
+                      styles.roleChip,
+                      {
+                        backgroundColor: isSelected ? COLORS.cyan + '20' : colors.surface,
+                        borderColor: isSelected ? COLORS.cyan : colors.cardBorder,
+                      },
+                    ]}
+                  >
+                    {isSelected && <Feather name="check" size={13} color={COLORS.cyan} />}
+                    <Text
+                      style={[
+                        styles.roleChipText,
+                        { color: isSelected ? COLORS.cyan : colors.textSecondary },
+                      ]}
+                    >
+                      {role}
+                    </Text>
+                  </MicroPressable>
+                );
+              })}
+            </View>
+
+            {/* Description */}
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('ctfDescLabel')} *</Text>
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              placeholder={t('ctfDescPlaceholder')}
+              placeholderTextColor={colors.placeholder}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              style={[
+                styles.textArea,
+                { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary },
+              ]}
+              maxLength={500}
+            />
+
+            {/* Contact Link */}
+            <Text style={[styles.label, { color: colors.textPrimary }]}>{t('ctfContactLabel')} *</Text>
+            <TextInput
+              value={contactLink}
+              onChangeText={setContactLink}
+              placeholder="https://wa.me/... atau https://discord.gg/..."
+              placeholderTextColor={colors.placeholder}
+              autoCapitalize="none"
+              keyboardType="url"
+              style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.cardBorder, color: colors.textPrimary }]}
+            />
+
+            {/* Submit Button */}
+            <MicroPressable
+              haptic
+              hapticType="medium"
+              scaleDownTo={0.98}
+              style={[styles.submitBtn, submitting && styles.btnDisabled]}
+              onPress={handleSubmit}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <ActivityIndicator color={COLORS.background} />
+              ) : (
+                <>
+                  <Ionicons name="megaphone-outline" size={18} color={COLORS.background} />
+                  <Text style={styles.submitBtnText}>{t('ctfPublishBtn')}</Text>
+                </>
+              )}
+            </MicroPressable>
+          </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -205,6 +217,7 @@ export default function CreateCtfTeamScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
+  shell: { width: '100%', maxWidth: 640, alignSelf: 'center', flex: 1 },
   header: {
     height: 56,
     flexDirection: 'row',
@@ -219,42 +232,47 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', marginBottom: 8, marginTop: 14 },
   hint: { fontSize: 11, marginBottom: 8, marginTop: -4 },
   input: {
-    minHeight: 46,
+    height: 48,
     borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    fontSize: 13,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: 14,
   },
-  rolesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
+  textArea: {
+    minHeight: 100,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  rolesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
   roleChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderWidth: 1,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  roleChipText: { fontSize: 12, fontWeight: '600' },
-  textArea: {
-    minHeight: 100,
-    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     borderRadius: 10,
-    padding: 12,
-    fontSize: 13,
-    lineHeight: 20,
+    borderWidth: 1,
   },
+  roleChipText: { fontSize: 12, fontWeight: '600', fontFamily: 'SpaceMono' },
   submitBtn: {
-    minHeight: 48,
+    height: 50,
+    borderRadius: 14,
     backgroundColor: COLORS.cyan,
-    borderRadius: 11,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     marginTop: 26,
+    elevation: 3,
+    shadowColor: COLORS.cyan,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
+  submitBtnText: { color: COLORS.background, fontWeight: '800', fontSize: 14 },
   btnDisabled: { opacity: 0.6 },
-  submitBtnText: { color: COLORS.background, fontSize: 14, fontWeight: '800' },
 });
-

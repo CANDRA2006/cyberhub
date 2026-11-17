@@ -8,6 +8,7 @@ import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import i18n, { type AppLanguage } from '@/constants/i18n';
+import MicroPressable from '@/components/MicroPressable';
 
 const LANGUAGES: { code: AppLanguage; labelKey: string; detail: string }[] = [
   { code: 'id', labelKey: 'lang_id', detail: 'ID' },
@@ -61,71 +62,84 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top', 'bottom']}>
-      {/* Header */}
-      <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
-        <TouchableOpacity style={styles.back} onPress={() => router.back()} accessibilityLabel="Back">
-          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
-        </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{t('settings_title')}</Text>
-        <View style={styles.back} />
-      </View>
-
-      <View style={styles.content}>
-        {/* Language Section */}
-        <Text style={[styles.section, { color: colors.textMuted }]}>{t('language').toUpperCase()}</Text>
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          {LANGUAGES.map((item, index) => (
-            <TouchableOpacity
-              key={item.code}
-              style={[styles.option, index > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }]}
-              onPress={() => void changeLanguage(item.code)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: language === item.code }}
-              activeOpacity={0.7}
-            >
-              <View style={styles.languageCopy}>
-                <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>{t(item.labelKey)}</Text>
-                <Text style={[styles.detail, { color: colors.textMuted }]}>{item.detail}</Text>
-              </View>
-              <View style={[styles.radio, { borderColor: language === item.code ? COLORS.cyan : colors.textMuted }]}>
-                {language === item.code && <View style={styles.radioDot} />}
-              </View>
-            </TouchableOpacity>
-          ))}
+      <View style={styles.shell}>
+        {/* Header */}
+        <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
+          <MicroPressable
+            haptic
+            hapticType="selection"
+            style={styles.back}
+            onPress={() => router.back()}
+            accessibilityLabel="Back"
+          >
+            <Feather name="arrow-left" size={20} color={colors.textPrimary} />
+          </MicroPressable>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>{t('settings_title')}</Text>
+          <View style={styles.back} />
         </View>
 
-        {/* Appearance Section */}
-        <Text style={[styles.section, { color: colors.textMuted }]}>{t('appearance').toUpperCase()}</Text>
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <View style={styles.option}>
-            <View style={styles.themeIcon}>
-              <Feather name={dark ? 'moon' : 'sun'} size={18} color={COLORS.cyan} />
-            </View>
-            <View style={styles.languageCopy}>
-              <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>
-                {dark ? t('theme_dark') : t('theme_light')}
-              </Text>
-              <Text style={[styles.detail, { color: colors.textMuted }]}>{t('save_preferences')}</Text>
-            </View>
-            <Switch
-              value={dark}
-              onValueChange={(value) => toggleTheme(value ? 'dark' : 'light')}
-              trackColor={{ false: '#AAB4BF', true: '#00E5FF70' }}
-              thumbColor={dark ? COLORS.cyan : '#F0F6FC'}
-              accessibilityLabel={t('appearance')}
-            />
+        <View style={styles.content}>
+          {/* Language Section */}
+          <Text style={[styles.section, { color: colors.textMuted }]}>{t('language').toUpperCase()}</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+            {LANGUAGES.map((item, index) => (
+              <MicroPressable
+                key={item.code}
+                haptic
+                hapticType="selection"
+                scaleDownTo={0.99}
+                style={[styles.option, index > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }]}
+                onPress={() => void changeLanguage(item.code)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: language === item.code }}
+              >
+                <View style={styles.languageCopy}>
+                  <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>{t(item.labelKey)}</Text>
+                  <Text style={[styles.detail, { color: colors.textMuted }]}>{item.detail}</Text>
+                </View>
+                <View style={[styles.radio, { borderColor: language === item.code ? COLORS.cyan : colors.textMuted }]}>
+                  {language === item.code && <View style={styles.radioDot} />}
+                </View>
+              </MicroPressable>
+            ))}
           </View>
-        </View>
 
-        {/* Logout Button */}
-        <TouchableOpacity
-          onPress={handleSignOut}
-          style={[styles.logout, { borderColor: COLORS.danger + '44', backgroundColor: COLORS.danger + '10' }]}
-          activeOpacity={0.75}
-        >
-          <Feather name="log-out" size={17} color={COLORS.danger} />
-          <Text style={styles.logoutText}>{t('logout')}</Text>
-        </TouchableOpacity>
+          {/* Appearance Section */}
+          <Text style={[styles.section, { color: colors.textMuted }]}>{t('appearance').toUpperCase()}</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+            <View style={styles.option}>
+              <View style={styles.themeIcon}>
+                <Feather name={dark ? 'moon' : 'sun'} size={18} color={COLORS.cyan} />
+              </View>
+              <View style={styles.languageCopy}>
+                <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>
+                  {dark ? t('theme_dark') : t('theme_light')}
+                </Text>
+                <Text style={[styles.detail, { color: colors.textMuted }]}>{t('save_preferences')}</Text>
+              </View>
+              <Switch
+                value={dark}
+                onValueChange={(value) => toggleTheme(value ? 'dark' : 'light')}
+                trackColor={{ false: '#AAB4BF', true: '#00E5FF70' }}
+                thumbColor={dark ? COLORS.cyan : '#F0F6FC'}
+                accessibilityLabel={t('appearance')}
+              >
+              </Switch>
+            </View>
+          </View>
+
+          {/* Logout Button */}
+          <MicroPressable
+            haptic
+            hapticType="medium"
+            scaleDownTo={0.98}
+            onPress={handleSignOut}
+            style={[styles.logout, { borderColor: COLORS.danger + '44', backgroundColor: COLORS.danger + '10' }]}
+          >
+            <Feather name="log-out" size={17} color={COLORS.danger} />
+            <Text style={styles.logoutText}>{t('logout')}</Text>
+          </MicroPressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -133,6 +147,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  shell: { width: '100%', maxWidth: 640, alignSelf: 'center', flex: 1 },
   header: {
     height: 58,
     paddingHorizontal: 16,
@@ -149,7 +164,7 @@ const styles = StyleSheet.create({
   option: { minHeight: 65, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 11 },
   languageCopy: { flex: 1 },
   optionTitle: { fontSize: 13, fontWeight: '600' },
-  detail: { fontSize: 11, marginTop: 3 },
+  detail: { fontSize: 11, marginTop: 3, fontFamily: 'SpaceMono' },
   radio: {
     width: 20,
     height: 20,

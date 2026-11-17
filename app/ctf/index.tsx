@@ -20,6 +20,8 @@ import { supabase } from '@/lib/supabase';
 import type { CtfTeam } from '@/constants/dummyData';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonList } from '@/components/SkeletonLoader';
+import BigTechErrorState from '@/components/BigTechErrorState';
+import MicroPressable from '@/components/MicroPressable';
 
 const ROLE_COLORS: Record<string, string> = {
   Web: COLORS.cyan,
@@ -188,12 +190,9 @@ export default function CtfListScreen() {
             </View>
           )}
           ListEmptyComponent={hasError ? (
-            <EmptyState
-              icon="alert-circle"
-              title={t('errorTitle')}
-              message={t('errorMessage')}
-              actionLabel={t('retryText')}
-              onAction={() => void loadTeams()}
+            <BigTechErrorState
+              language={language}
+              onRetry={() => void loadTeams(true)}
             />
           ) : normalizedSearch ? (
             <EmptyState icon="search" title={t('noResults')} />
@@ -204,14 +203,16 @@ export default function CtfListScreen() {
       )}
 
       {/* Floating Action Button (FAB) to Create Team */}
-      <TouchableOpacity
+      <MicroPressable
+        haptic
+        hapticType="medium"
+        scaleDownTo={0.92}
         style={styles.fab}
         onPress={() => router.push('/ctf/create' as Href)}
-        activeOpacity={0.8}
         accessibilityLabel={t('ctfCreate')}
       >
         <Ionicons name="add" size={28} color={COLORS.background} />
-      </TouchableOpacity>
+      </MicroPressable>
     </SafeAreaView>
   );
 }

@@ -1,7 +1,98 @@
 export type Language = 'ID' | 'EN' | 'ZH';
+
 const MESSAGES: Record<string, Record<Language, string>> = {
-  home: { ID: 'Beranda', EN: 'Home', ZH: '首页' }, roadmap: { ID: 'Roadmap', EN: 'Roadmap', ZH: '学习路线' }, chatbot: { ID: 'CyberBot', EN: 'CyberBot', ZH: 'CyberBot' }, profile: { ID: 'Profil', EN: 'Profile', ZH: '个人资料' }, settings: { ID: 'Pengaturan', EN: 'Settings', ZH: '设置' }, language: { ID: 'BAHASA', EN: 'LANGUAGE', ZH: '语言' }, appearance: { ID: 'TAMPILAN', EN: 'APPEARANCE', ZH: '外观' }, intro: { ID: 'Sesuaikan pengalaman CyberHub kamu.', EN: 'Personalize your CyberHub experience.', ZH: '自定义你的 CyberHub 体验。' }, darkTheme: { ID: 'Tema gelap', EN: 'Dark theme', ZH: '深色主题' }, lightTheme: { ID: 'Tema terang', EN: 'Light theme', ZH: '浅色主题' }, themeHint: { ID: 'Pilih tampilan yang nyaman', EN: 'Choose your preferred appearance', ZH: '选择你喜欢的外观' }, saved: { ID: 'Pilihan bahasa dan tema tersimpan di perangkat ini.', EN: 'Language and theme preferences are saved on this device.', ZH: '语言和主题偏好已保存在此设备。' }, learningProgress: { ID: 'PROGRES BELAJAR', EN: 'LEARNING PROGRESS', ZH: '学习进度' }, modules: { ID: 'Modul belajar', EN: 'Learning modules', ZH: '学习模块' }, online: { ID: 'Mentor keamanan siber', EN: 'Cybersecurity mentor', ZH: '网络安全导师' }, question: { ID: 'Tanya tentang keamanan siber...', EN: 'Ask about cybersecurity...', ZH: '询问网络安全问题...' }, activities: { ID: 'Aktivitas', EN: 'Activity', ZH: '活动' }, writeup: { ID: 'Writeup', EN: 'Writeups', ZH: '文章' }, likes: { ID: 'Total Like', EN: 'Total likes', ZH: '获赞' }, progress: { ID: 'Progress', EN: 'Progress', ZH: '进度' }, all: { ID: 'Semua', EN: 'All', ZH: '全部' }, search: { ID: 'Cari writeup, CTF, tool...', EN: 'Search writeups, CTFs, tools...', ZH: '搜索文章、CTF、工具...' }, next: { ID: 'Berikutnya:', EN: 'Next:', ZH: '下一步：' }, completed: { ID: 'topik selesai', EN: 'topics complete', ZH: '个主题已完成' }, ethical: { ID: 'Latihan hanya pada sistem yang kamu miliki atau punya izin untuk diuji.', EN: 'Practice only on systems you own or are authorized to test.', ZH: '仅在你拥有或获准测试的系统上练习。' }, onlineStatus: { ID: 'AI server', EN: 'AI server', ZH: '服务器 AI' }, askBack: { ID: 'Kembali', EN: 'Back', ZH: '返回' }, bio: { ID: 'Belajar, berbagi, dan membangun internet yang lebih aman.', EN: 'Learning and sharing to build a safer internet.', ZH: '学习与分享，共建更安全的互联网。' }, myWriteups: { ID: 'Writeup Saya', EN: 'My writeups', ZH: '我的文章' }, savedItems: { ID: 'Tersimpan', EN: 'Saved', ZH: '已收藏' }, myWriteupsDetail: { ID: 'Artikel dan catatan yang kamu bagikan', EN: 'Articles and notes you have shared', ZH: '你分享的文章和笔记' }, savedDetail: { ID: 'Writeup yang ingin dibaca lagi', EN: 'Writeups saved for later', ZH: '稍后阅读的文章' }, settingsDescription: { ID: 'Bahasa dan tampilan aplikasi', EN: 'App language and appearance', ZH: '应用语言和外观' }, tip: { ID: 'Belajar dengan etis. Berbagi dengan aman.', EN: 'Learn ethically. Share safely.', ZH: '合乎道德地学习，安全地分享。' }, notification: { ID: 'Notifikasi', EN: 'Notifications', ZH: '通知' }, createWriteup: { ID: 'Tulis writeup', EN: 'Create a writeup', ZH: '撰写文章' }, noResults: { ID: 'Belum ada writeup yang cocok', EN: 'No matching writeups', ZH: '没有找到相关文章' }, codeCopied: { ID: 'Tersalin', EN: 'Copied', ZH: '已复制' }, copyCode: { ID: 'Salin kode', EN: 'Copy code', ZH: '复制代码' }, share: { ID: 'Bagikan', EN: 'Share', ZH: '分享' }, profilePage: { ID: 'Profil', EN: 'Profile', ZH: '个人资料' }, joined: { ID: 'Bergabung', EN: 'Joined', ZH: '加入于' }, ctfTitle: { ID: 'CTF Matchmaking', EN: 'CTF Matchmaking', ZH: 'CTF 组队' }, ctfSubtitle: { ID: 'Temukan tim untuk kompetisi CTF berikutnya', EN: 'Find a team for your next CTF competition', ZH: '为下一场CTF比赛寻找队伍' }, ctfCreate: { ID: 'Buka Rekrutmen Tim', EN: 'Open Team Recruitment', ZH: '开放队伍招募' }, ctfNoTeams: { ID: 'Belum ada tim yang mencari anggota.', EN: 'No teams looking for members yet.', ZH: '暂无招募队伍。' }, ctfContact: { ID: 'Hubungi', EN: 'Contact', ZH: '联系' }, ctfLookingFor: { ID: 'Mencari:', EN: 'Looking for:', ZH: '招募：' }, loadingText: { ID: 'Memuat...', EN: 'Loading...', ZH: '加载中...' }, emptyState: { ID: 'Belum ada data.', EN: 'No data yet.', ZH: '暂无数据。' }, retryText: { ID: 'Coba lagi', EN: 'Retry', ZH: '重试' }, errorTitle: { ID: 'Terjadi Kesalahan', EN: 'Something Went Wrong', ZH: '出现错误' }, errorMessage: { ID: 'Layanan belum merespons. Coba lagi sebentar.', EN: 'The service did not respond. Please try again shortly.', ZH: '服务暂未响应，请稍后重试。' }, confirmLogout: { ID: 'Yakin keluar?', EN: 'Sign out?', ZH: '确认退出？' }, confirmLogoutMsg: { ID: 'Kamu akan keluar dari akun CyberHub.', EN: 'You will be signed out of your CyberHub account.', ZH: '你将退出 CyberHub 账户。' }, cancelText: { ID: 'Batal', EN: 'Cancel', ZH: '取消' }, typingIndicator: { ID: 'CyberBot sedang mengetik...', EN: 'CyberBot is typing...', ZH: 'CyberBot 正在输入...' }, syncError: { ID: 'Gagal menyimpan progres.', EN: 'Failed to save progress.', ZH: '保存进度失败。' },
+  home: { ID: 'Beranda', EN: 'Home', ZH: '首页' },
+  roadmap: { ID: 'Roadmap', EN: 'Roadmap', ZH: '学习路线' },
+  chatbot: { ID: 'CyberBot', EN: 'CyberBot', ZH: 'CyberBot' },
+  profile: { ID: 'Profil', EN: 'Profile', ZH: '个人资料' },
+  settings: { ID: 'Pengaturan', EN: 'Settings', ZH: '设置' },
+  language: { ID: 'BAHASA', EN: 'LANGUAGE', ZH: '语言' },
+  appearance: { ID: 'TAMPILAN', EN: 'APPEARANCE', ZH: '外观' },
+  intro: { ID: 'Sesuaikan pengalaman CyberHub kamu.', EN: 'Personalize your CyberHub experience.', ZH: '自定义你的 CyberHub 体验。' },
+  darkTheme: { ID: 'Tema gelap', EN: 'Dark theme', ZH: '深色主题' },
+  lightTheme: { ID: 'Tema terang', EN: 'Light theme', ZH: '浅色主题' },
+  themeHint: { ID: 'Pilih tampilan yang nyaman', EN: 'Choose your preferred appearance', ZH: '选择你喜欢的外观' },
+  saved: { ID: 'Pilihan bahasa dan tema tersimpan di perangkat ini.', EN: 'Language and theme preferences are saved on this device.', ZH: '语言和主题偏好已保存在此设备。' },
+  learningProgress: { ID: 'PROGRES BELAJAR', EN: 'LEARNING PROGRESS', ZH: '学习进度' },
+  modules: { ID: 'Modul belajar', EN: 'Learning modules', ZH: '学习模块' },
+  online: { ID: 'Mentor keamanan siber', EN: 'Cybersecurity mentor', ZH: '网络安全导师' },
+  question: { ID: 'Tanya tentang keamanan siber...', EN: 'Ask about cybersecurity...', ZH: '询问网络安全问题...' },
+  activities: { ID: 'Aktivitas', EN: 'Activity', ZH: '活动' },
+  writeup: { ID: 'Writeup', EN: 'Writeups', ZH: '文章' },
+  likes: { ID: 'Total Like', EN: 'Total likes', ZH: '获赞' },
+  progress: { ID: 'Progress', EN: 'Progress', ZH: '进度' },
+  all: { ID: 'Semua', EN: 'All', ZH: '全部' },
+  search: { ID: 'Cari writeup, CTF, tool...', EN: 'Search writeups, CTFs, tools...', ZH: '搜索文章、CTF、工具...' },
+  next: { ID: 'Berikutnya:', EN: 'Next:', ZH: '下一步：' },
+  completed: { ID: 'topik selesai', EN: 'topics complete', ZH: '个主题已完成' },
+  ethical: { ID: 'Latihan hanya pada sistem yang kamu miliki atau punya izin untuk diuji.', EN: 'Practice only on systems you own or are authorized to test.', ZH: '仅在你拥有或获准测试的系统上练习。' },
+  onlineStatus: { ID: 'AI server', EN: 'AI server', ZH: '服务器 AI' },
+  askBack: { ID: 'Kembali', EN: 'Back', ZH: '返回' },
+  bio: { ID: 'Belajar, berbagi, dan membangun internet yang lebih aman.', EN: 'Learning and sharing to build a safer internet.', ZH: '学习与分享，共建更安全的互联网。' },
+  myWriteups: { ID: 'Writeup Saya', EN: 'My writeups', ZH: '我的文章' },
+  savedItems: { ID: 'Tersimpan', EN: 'Saved', ZH: '已收藏' },
+  myWriteupsDetail: { ID: 'Artikel dan catatan yang kamu bagikan', EN: 'Articles and notes you have shared', ZH: '你分享的文章和笔记' },
+  savedDetail: { ID: 'Writeup yang ingin dibaca lagi', EN: 'Writeups saved for later', ZH: '稍后阅读的文章' },
+  settingsDescription: { ID: 'Bahasa dan tampilan aplikasi', EN: 'App language and appearance', ZH: '应用语言和外观' },
+  tip: { ID: 'Belajar dengan etis. Berbagi dengan aman.', EN: 'Learn ethically. Share safely.', ZH: '合乎道德地学习，安全地分享。' },
+  notification: { ID: 'Notifikasi', EN: 'Notifications', ZH: '通知' },
+  createWriteup: { ID: 'Tulis writeup', EN: 'Create a writeup', ZH: '撰写文章' },
+  noResults: { ID: 'Belum ada writeup yang cocok', EN: 'No matching writeups', ZH: '没有找到相关文章' },
+  codeCopied: { ID: 'Tersalin', EN: 'Copied', ZH: '已复制' },
+  copyCode: { ID: 'Salin kode', EN: 'Copy code', ZH: '复制代码' },
+  share: { ID: 'Bagikan', EN: 'Share', ZH: '分享' },
+  profilePage: { ID: 'Profil', EN: 'Profile', ZH: '个人资料' },
+  joined: { ID: 'Bergabung', EN: 'Joined', ZH: '加入于' },
+  ctfTitle: { ID: 'CTF Matchmaking', EN: 'CTF Matchmaking', ZH: 'CTF 组队' },
+  ctfSubtitle: { ID: 'Temukan tim untuk kompetisi CTF berikutnya', EN: 'Find a team for your next CTF competition', ZH: '为下一场CTF比赛寻找队伍' },
+  ctfCreate: { ID: 'Buka Rekrutmen Tim', EN: 'Open Team Recruitment', ZH: '开放队伍招募' },
+  ctfNoTeams: { ID: 'Belum ada tim yang mencari anggota.', EN: 'No teams looking for members yet.', ZH: '暂无招募队伍。' },
+  ctfContact: { ID: 'Hubungi', EN: 'Contact', ZH: '联系' },
+  ctfLookingFor: { ID: 'Mencari:', EN: 'Looking for:', ZH: '招募：' },
+  ctfTeamName: { ID: 'Nama Tim', EN: 'Team Name', ZH: '队伍名称' },
+  ctfTargetEvent: { ID: 'Target Event CTF', EN: 'Target CTF Event', ZH: '目标 CTF 赛事' },
+  ctfRolesHint: { ID: 'Pilih spesialisasi yang dicari untuk tim kamu', EN: 'Select specializations needed for your team', ZH: '选择队伍需要的专业方向' },
+  ctfDescLabel: { ID: 'Deskripsi & Visi Tim', EN: 'Team Description & Goals', ZH: '队伍简介与目标' },
+  ctfContactLabel: { ID: 'Link Kontak (WhatsApp / Discord)', EN: 'Contact Link (WhatsApp / Discord)', ZH: '联系链接 (WhatsApp / Discord)' },
+  ctfPublishBtn: { ID: 'Publikasikan Rekrutmen', EN: 'Publish Recruitment', ZH: '发布招募' },
+  ctfTeamNamePlaceholder: { ID: 'Contoh: ByteForce', EN: 'e.g., ByteForce', ZH: '例如：ByteForce' },
+  ctfTargetPlaceholder: { ID: 'Contoh: Kompetisi CTF berikutnya / CTFtime', EN: 'e.g., Next CTF / CTFtime', ZH: '例如：下一次 CTF 比赛' },
+  ctfDescPlaceholder: { ID: 'Ceritakan tentang tim, jadwal latihan, target peringkat, dsb.', EN: 'Share team goals, practice schedule, etc.', ZH: '介绍队伍、训练安排、目标等' },
+  ctfSuccessTitle: { ID: 'Sukses', EN: 'Success', ZH: '成功' },
+  ctfSuccessMsg: { ID: 'Rekrutmen tim berhasil dipublikasikan!', EN: 'Team recruitment published successfully!', ZH: '队伍招募发布成功！' },
+  ctfFormError: { ID: 'Lengkapi semua field yang diperlukan dan pilih minimal 1 role.', EN: 'Please complete all required fields and select at least 1 role.', ZH: '请填写所有必填项并至少选择 1 个专业方向。' },
+  ctfAuthRequired: { ID: 'Silakan masuk terlebih dahulu untuk membuat rekrutmen tim.', EN: 'Please sign in first to create a team recruitment.', ZH: '请先登录以发布队伍招募。' },
+  loadingText: { ID: 'Memuat...', EN: 'Loading...', ZH: '加载中...' },
+  emptyState: { ID: 'Belum ada data.', EN: 'No data yet.', ZH: '暂无数据。' },
+  retryText: { ID: 'Coba lagi', EN: 'Retry', ZH: '重试' },
+  errorTitle: { ID: 'Terjadi Kesalahan', EN: 'Something Went Wrong', ZH: '出现错误' },
+  errorMessage: { ID: 'Layanan belum merespons. Coba lagi sebentar.', EN: 'The service did not respond. Please try again shortly.', ZH: '服务暂未响应，请稍后重试。' },
+  confirmLogout: { ID: 'Yakin keluar?', EN: 'Sign out?', ZH: '确认退出？' },
+  confirmLogoutMsg: { ID: 'Kamu akan keluar dari akun CyberHub.', EN: 'You will be signed out of your CyberHub account.', ZH: '你将退出 CyberHub 账户。' },
+  cancelText: { ID: 'Batal', EN: 'Cancel', ZH: '取消' },
+  typingIndicator: { ID: 'CyberBot sedang mengetik...', EN: 'CyberBot is typing...', ZH: 'CyberBot 正在输入...' },
+  syncError: { ID: 'Gagal menyimpan progres.', EN: 'Failed to save progress.', ZH: '保存进度失败。' },
+  readWriteup: { ID: 'Baca writeup', EN: 'Read writeup', ZH: '阅读文章' },
+  authorDefault: { ID: 'Anggota CyberHub', EN: 'CyberHub Member', ZH: 'CyberHub 成员' },
+  mascot_sleeping_hint: { ID: 'CyberBot tertidur karena server belum terjangkau', EN: 'CyberBot is asleep because the server is unreachable', ZH: '因无法连接服务器，CyberBot 已进入休眠' },
+  error_network_title: { ID: 'Koneksi Terputus', EN: 'Network Offline', ZH: '网络连接已断开' },
+  error_network_desc: { ID: 'Koneksi ke server tidak dapat dibuat. Periksa jaringan internet atau Wi-Fi Anda.', EN: 'Unable to connect to the server. Please check your internet or Wi-Fi connection.', ZH: '无法连接到服务器，请检查您的互联网或 Wi-Fi 连接。' },
+  error_timeout_title: { ID: 'Koneksi Habis Waktu', EN: 'Connection Timed Out', ZH: '连接超时' },
+  error_timeout_desc: { ID: 'Server membutuhkan waktu terlalu lama untuk merespons. Coba lagi dalam beberapa saat.', EN: 'The server took too long to respond. Please try again shortly.', ZH: '服务器响应时间过长，请稍后重试。' },
+  error_service_title: { ID: 'Layanan Sedang Istirahat', EN: 'Service Unavailable', ZH: '服务暂时不可用' },
+  error_service_desc: { ID: 'Sistem Supabase sedang sibuk atau dalam pemeliharaan. Coba segarkan kembali.', EN: 'Backend service is busy or undergoing maintenance. Please refresh shortly.', ZH: '后端服务繁忙或正在维护中，请稍后刷新重试。' },
+  error_server_title: { ID: 'Kendala Internal Server', EN: 'Internal Server Error', ZH: '服务器内部错误' },
+  error_server_desc: { ID: 'Terjadi anomali saat memproses data. Tim teknis sedang meninjau insiden ini.', EN: 'An unexpected server issue occurred. Our system is investigating.', ZH: '处理请求时发生内部异常，系统正在排查。' },
+  error_ratelimit_title: { ID: 'Batas Akses Terlampaui', EN: 'Rate Limit Exceeded', ZH: '超出访问频率限制' },
+  error_ratelimit_desc: { ID: 'Terlalu banyak permintaan dalam waktu singkat. Mohon tunggu beberapa detik.', EN: 'Too many requests sent in a short window. Please wait a moment.', ZH: '短时间内发送过多请求，请稍候再试。' },
+  error_auth_title: { ID: 'Sesi Telah Berakhir', EN: 'Session Expired', ZH: '会话已过期' },
+  error_auth_desc: { ID: 'Kredensial login Anda telah kedaluwarsa. Silakan masuk kembali.', EN: 'Your login credentials have expired. Please sign in again.', ZH: '您的登录凭证已过期，请重新登录。' },
+  error_unknown_title: { ID: 'Terjadi Gangguan Sistem', EN: 'System Error', ZH: '系统发生故障' },
+  error_unknown_desc: { ID: 'Terjadi masalah yang belum diketahui. Coba beberapa saat lagi.', EN: 'An unknown issue occurred. Please try again later.', ZH: '发生未知错误，请稍后重试。' },
+  offlineStatus: { ID: 'Offline', EN: 'Offline', ZH: '离线' },
+  onlineServer: { ID: 'Online', EN: 'Online', ZH: '在线' },
 };
+
 const LEARNING_MESSAGES: Record<string, Record<Language, string>> = {
   roadmapEyebrow: { ID: 'BELAJAR • LATIHAN • ULANGI', EN: 'LEARN • PRACTICE • REPEAT', ZH: '学习 • 练习 • 复习' },
   roadmapTitle: { ID: 'Jalur Belajar', EN: 'Learning paths', ZH: '学习路线' },
@@ -11,6 +102,10 @@ const LEARNING_MESSAGES: Record<string, Record<Language, string>> = {
   focusForensics: { ID: 'Forensik Digital', EN: 'Digital Forensics', ZH: '数字取证' },
   focusCrypto: { ID: 'Kriptografi', EN: 'Cryptography', ZH: '密码学' },
   focusNetworkSec: { ID: 'Keamanan Jaringan', EN: 'Network Security', ZH: '网络安全' },
+  focusWebSecDesc: { ID: 'Bangun pemahaman untuk menguji dan mengamankan aplikasi web.', EN: 'Build expertise to test and protect web applications.', ZH: '建立测试与防护 Web 应用的安全专业知识。' },
+  focusForensicsDesc: { ID: 'Pelajari cara menjaga bukti dan menyusun kronologi insiden.', EN: 'Learn digital evidence preservation and incident investigation.', ZH: '掌握数字取证留存及安全事件溯源调查方法。' },
+  focusCryptoDesc: { ID: 'Pahami perlindungan data dan kesalahan implementasi kriptografi.', EN: 'Understand data protection and cryptographic implementation flaws.', ZH: '理解现代数据加密原理及密码学常见实现缺陷。' },
+  focusNetworkSecDesc: { ID: 'Amankan komunikasi dan pantau jaringan secara bertanggung jawab.', EN: 'Secure communication channels and monitor network infrastructure.', ZH: '负责任地保护网络通信信道并监控网络基础设施。' },
   modulesCompleted: { ID: 'modul selesai', EN: 'modules complete', ZH: '个模块已完成' },
   moduleReading: { ID: 'BACA & TUNTASKAN', EN: 'READ & COMPLETE', ZH: '阅读并完成' },
   moduleCount: { ID: 'modul', EN: 'modules', ZH: '个模块' },
@@ -48,8 +143,26 @@ const LEARNING_MESSAGES: Record<string, Record<Language, string>> = {
   homeLearningButton: { ID: 'Mulai belajar', EN: 'Learn now', ZH: '开始学习' },
   serviceUnavailable: { ID: 'Layanan belum merespons. Data lama tetap tersedia; coba lagi sebentar.', EN: 'The service did not respond. Existing data is still available; try again shortly.', ZH: '服务暂未响应。已有数据仍可查看，请稍后重试。' },
   errorMessage: { ID: 'Layanan belum merespons. Coba lagi sebentar.', EN: 'The service did not respond. Please try again shortly.', ZH: '服务暂未响应，请稍后重试。' },
+  ethicalNote: { ID: 'Latihan hanya pada sistem yang kamu miliki atau punya izin untuk diuji.', EN: 'Practice only on systems you own or are authorized to test.', ZH: '仅在你拥有或获准测试的系统上练习。' },
 };
 
-export function translate(language: Language, key: string): string {
-  return LEARNING_MESSAGES[key]?.[language] ?? MESSAGES[key]?.[language] ?? key;
+export function normalizeLanguage(lang: string | undefined | null): Language {
+  if (!lang) return 'ID';
+  const code = lang.toLowerCase().split('-')[0].split('_')[0];
+  if (code === 'zh') return 'ZH';
+  if (code === 'en') return 'EN';
+  return 'ID';
+}
+
+export function translate(language: string | undefined | null, key: string): string {
+  const lang = normalizeLanguage(language);
+  return (
+    LEARNING_MESSAGES[key]?.[lang] ??
+    MESSAGES[key]?.[lang] ??
+    LEARNING_MESSAGES[key]?.['EN'] ??
+    MESSAGES[key]?.['EN'] ??
+    LEARNING_MESSAGES[key]?.['ID'] ??
+    MESSAGES[key]?.['ID'] ??
+    key
+  );
 }

@@ -524,16 +524,34 @@ export default function ChatbotScreen() {
         />
 
         {connectionError ? (
-          <View style={[styles.errorNotice, { backgroundColor: isDark ? '#F59E0B14' : '#F59E0B1A', borderColor: '#F59E0B55' }]}>
-            <Feather name="alert-circle" size={15} color={COLORS.warning} />
-            <Text style={[styles.errorText, { color: colors.textSecondary }]}>{t(connectionError)}</Text>
-            {!user ? (
-              <Link href="/(auth)/login" asChild>
-                <TouchableOpacity style={styles.loginButton} activeOpacity={0.75}>
-                  <Text style={styles.loginText}>{t('loginAction')}</Text>
-                </TouchableOpacity>
-              </Link>
-            ) : null}
+          <View style={[styles.errorBanner, { backgroundColor: colors.surface, borderColor: '#F59E0B66' }]}>
+            <View style={styles.errorMascotCol}>
+              <CyberMascot size={46} status="sleeping" animated />
+            </View>
+            <View style={styles.errorContentCol}>
+              <View style={styles.errorCodeRow}>
+                <View style={[styles.errorDot, { backgroundColor: COLORS.warning }]} />
+                <Text style={styles.errorCodeTag}>
+                  {connectionError === 'loginRequired'
+                    ? 'AUTH_REQUIRED'
+                    : connectionError === 'rateLimitError'
+                    ? 'ERR_RATE_LIMITED'
+                    : connectionError === 'configurationError'
+                    ? 'AI_CONFIG_ERROR'
+                    : 'ERR_SERVICE_OFFLINE'}
+                </Text>
+              </View>
+              <Text style={[styles.errorText, { color: colors.textSecondary }]}>
+                {t(connectionError)}
+              </Text>
+              {!user ? (
+                <Link href="/(auth)/login" asChild>
+                  <TouchableOpacity style={styles.loginButton} activeOpacity={0.75}>
+                    <Text style={styles.loginText}>{t('loginAction')}</Text>
+                  </TouchableOpacity>
+                </Link>
+              ) : null}
+            </View>
           </View>
         ) : null}
 
@@ -701,9 +719,50 @@ const styles = StyleSheet.create({
   userTime: { textAlign: 'right' },
   typingContainer: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2 },
   typingText: { fontSize: 12 },
-  errorNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 13, marginBottom: 8, padding: 10, borderRadius: 11, borderWidth: 1 },
-  errorText: { flex: 1, fontSize: 11, lineHeight: 16 },
-  loginButton: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 8, backgroundColor: '#00E5FF18' },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 13,
+    marginBottom: 8,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  errorMascotCol: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  errorContentCol: {
+    flex: 1,
+  },
+  errorCodeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  errorDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  errorCodeTag: {
+    fontFamily: 'SpaceMono',
+    fontSize: 10,
+    fontWeight: '700',
+    color: COLORS.warning,
+    letterSpacing: 0.5,
+  },
+  errorText: { fontSize: 11, lineHeight: 16 },
+  loginButton: {
+    alignSelf: 'flex-start',
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: '#00E5FF18',
+  },
   loginText: { color: COLORS.cyan, fontSize: 11, fontWeight: '700' },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, marginHorizontal: 13, padding: 7, borderRadius: 15, borderWidth: 1 },
   input: { flex: 1, minHeight: 40, maxHeight: 110, fontSize: 13, paddingHorizontal: 10, paddingVertical: 8 },

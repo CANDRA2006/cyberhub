@@ -21,6 +21,8 @@ import { translate } from '@/constants/translations';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 import { useLearningProgress } from '@/context/LearningProgressContext';
+import MicroPressable from '@/components/MicroPressable';
+import BigTechErrorState from '@/components/BigTechErrorState';
 
 function getDisplayName(user: User | null) {
   const metadataName = user?.user_metadata?.username;
@@ -52,14 +54,18 @@ export default function ProfileScreen() {
   const t = (key: string) => translate(language, key);
   const joinedYear = user?.created_at ? new Date(user.created_at).getFullYear() : null;
   const learningProgress = Math.round(
-    (ALL_LEARNING_MODULES.filter(({ focusId, item }) => completedByItemId[getLearningItemId(focusId, item.id)]).length / ALL_LEARNING_MODULES.length) * 100,
+    (ALL_LEARNING_MODULES.filter(({ focusId, item }) => completedByItemId[getLearningItemId(focusId, item.id)]).length /
+      ALL_LEARNING_MODULES.length) *
+      100,
   );
 
   const [profile, setProfile] = useState<UserProfile>(() => emptyProfile(getDisplayName(user)));
   const [refreshing, setRefreshing] = useState(false);
+  const [errorObj, setErrorObj] = useState<unknown | null>(null);
 
   const loadProfileData = useCallback(async (refresh = false) => {
     if (refresh) setRefreshing(true);
+    setErrorObj(null);
 
     if (!user) {
       setProfile(emptyProfile('Guest'));
@@ -80,7 +86,9 @@ export default function ProfileScreen() {
       const totalLikes = postsData?.reduce((sum: number, post: { likes_count?: number }) => sum + (post.likes_count || 0), 0) ?? 0;
       const username = profileData?.username || getDisplayName(user);
       const initials = username.slice(0, 2).toUpperCase();
-      const specializations = Array.isArray(profileData?.specialization) ? profileData.specialization : [];
+      const specializations: string[] = Array.isArray(profileData?.specialization)
+        ? (profileData.specialization as string[]).map(String)
+        : [];
 
       setProfile({
         name: username,
@@ -94,6 +102,7 @@ export default function ProfileScreen() {
       });
     } catch (err) {
       console.warn('Error loading profile info:', err);
+      setErrorObj(err);
       setProfile(emptyProfile(getDisplayName(user)));
     } finally {
       setRefreshing(false);
@@ -148,111 +157,135 @@ export default function ProfileScreen() {
           />
         }
       >
-        {/* Top Header */}
-        <View style={styles.top}>
-          <Text style={[styles.pageTitle, { color: colors.textPrimary }]}>{t('profilePage')}</Text>
-          <TouchableOpacity
-            style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-            onPress={() => router.push('/settings' as Href)}
-            accessibilityLabel={t('settings')}
-          >
-            <Feather name="settings" size={19} color={colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Profile Card */}
-        <View style={styles.profile}>
-          <View style={styles.avatar}>
-            <Text style={styles.initials}>{profile.avatarInitials}</Text>
+        <View style={styles.shell}>
+          {/* Top Bar Navigation */}
+          <View style={styles.top}>
+            <Text style={[styles.pageTitle, { color: colors.textPrimary }]}>{t('profilePage')}</Text>
+            <MicroPressable
+              haptic
+              hapticType="selection"
+              style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              onPress={() => router.push('/settings' as Href)}
+              accessibilityLabel={t('settings')}
+            >
+              <Feather name="settings" size={19} color={colors.textSecondary} />
+            </MicroPressable>
           </View>
-          <Text style={[styles.name, { color: colors.textPrimary }]}>{profile.name}</Text>
-          <Text style={[styles.handle, { color: colors.textMuted }]}>
-            {profile.username}{Number.isFinite(joinedYear) ? ` · ${t('joined')} ${joinedYear}` : ''}
-          </Text>
-          <Text style={[styles.bio, { color: colors.textSecondary }]}>{t('bio')}</Text>
 
-          {/* Specialization Badges */}
-          <View style={styles.chips}>
-            {profile.specializations.map((spec, index) => (
-              <View key={spec} style={[styles.chip, index === 1 && styles.chipGreen]}>
-                <Text style={[styles.chipText, index === 1 && styles.chipTextGreen]}>{spec}</Text>
-              </View>
+          {/* Profile Details Hero */}
+          <View style={styles.profile}>
+            <View style={[styles.avatar, { borderColor: isDark ? '#00E5FF55' : '#00B8CC66' }]}>
+              <Text style={styles.initials}>{profile.avatarInitials}</Text>
+            </View>
+            <Text style={[styles.name, { color: colors.textPrimary }]}>{profile.name}</Text>
+            <Text style={[styles.handle, { color: colors.textMuted }]}>
+              {profile.username}
+              {Number.isFinite(joinedYear) ? ` · ${t('joined')} ${joinedYear}` : ''}
+            </Text>
+            <Text style={[styles.bio, { color: colors.textSecondary }]}>{t('bio')}</Text>
+
+            {/* Specialization Badges */}
+            <View style={styles.chips}>
+              {profile.specializations.map((spec: string, index: number) => (
+                <View key={String(spec)} style={[styles.chip, index === 1 && styles.chipGreen]}>
+                  <Text style={[styles.chipText, index === 1 && styles.chipTextGreen]}>{String(spec)}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Stats 3-Column Card */}
+          <View style={styles.stats}>
+            {stats.map((stat) => (
+              <MicroPressable
+                key={stat.label}
+                haptic
+                hapticType="light"
+                scaleDownTo={0.98}
+                style={[styles.stat, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              >
+                <Feather name={stat.icon} size={18} color={COLORS.cyan} />
+                <Text style={[styles.statValue, { color: colors.textPrimary }]}>{stat.value}</Text>
+                <Text style={[styles.statLabel, { color: colors.textMuted }]}>{stat.label}</Text>
+              </MicroPressable>
             ))}
           </View>
-        </View>
 
-        {/* Stats Grid */}
-        <View style={styles.stats}>
-          {stats.map((stat) => (
-            <View
-              key={stat.label}
-              style={[styles.stat, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-            >
-              <Feather name={stat.icon} size={18} color={COLORS.cyan} />
-              <Text style={[styles.statValue, { color: colors.textPrimary }]}>{stat.value}</Text>
-              <Text style={[styles.statLabel, { color: colors.textMuted }]}>{stat.label}</Text>
-            </View>
-          ))}
-        </View>
+          {/* Error Notice with Sleeping Mascot if data failed to sync */}
+          {Boolean(errorObj) ? (
+            <BigTechErrorState
+              compact
+              error={errorObj}
+              language={language}
+              onRetry={() => void loadProfileData(true)}
+            />
+          ) : null}
 
-        {/* Activity & Quick Navigation */}
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t('activities')}</Text>
-          <Text style={[styles.sectionHint, { color: colors.textMuted }]}>CyberHub</Text>
-        </View>
-
-        {/* CTF Matchmaking Menu Item */}
-        <TouchableOpacity
-          style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-          onPress={() => router.push('/ctf' as Href)}
-          activeOpacity={0.75}
-        >
-          <View style={[styles.menuIcon, { backgroundColor: '#00E5FF18' }]}>
-            <Ionicons name="flag-outline" size={18} color={COLORS.cyan} />
+          {/* Activity Section Header */}
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t('activities')}</Text>
+            <Text style={[styles.sectionHint, { color: colors.textMuted }]}>CyberHub</Text>
           </View>
-          <View style={styles.menuCopy}>
-            <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>{t('ctfTitle')}</Text>
-            <Text style={[styles.menuSubtitle, { color: colors.textMuted }]}>{t('ctfSubtitle')}</Text>
-          </View>
-          <Feather name="chevron-right" size={17} color={colors.textMuted} />
-        </TouchableOpacity>
 
-        {/* Other Menu Items */}
-        {[
-          { title: t('myWriteups'), subtitle: t('myWriteupsDetail'), icon: 'file-text' as const, route: '/(tabs)' },
-          { title: t('settings'), subtitle: t('settingsDescription'), icon: 'sliders' as const, route: '/settings' },
-        ].map((item) => (
-          <TouchableOpacity
-            key={item.title}
+          {/* CTF Matchmaking Menu Item */}
+          <MicroPressable
+            haptic
+            hapticType="selection"
+            scaleDownTo={0.985}
             style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-            onPress={() => router.push(item.route as Href)}
-            activeOpacity={0.75}
+            onPress={() => router.push('/ctf' as Href)}
           >
-            <View style={[styles.menuIcon, { backgroundColor: colors.background }]}>
-              <Feather name={item.icon} size={17} color={colors.textSecondary} />
+            <View style={[styles.menuIcon, { backgroundColor: '#00E5FF18' }]}>
+              <Ionicons name="flag-outline" size={18} color={COLORS.cyan} />
             </View>
             <View style={styles.menuCopy}>
-              <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>{item.title}</Text>
-              <Text style={[styles.menuSubtitle, { color: colors.textMuted }]}>{item.subtitle}</Text>
+              <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>{t('ctfTitle')}</Text>
+              <Text style={[styles.menuSubtitle, { color: colors.textMuted }]}>{t('ctfSubtitle')}</Text>
             </View>
             <Feather name="chevron-right" size={17} color={colors.textMuted} />
-          </TouchableOpacity>
-        ))}
+          </MicroPressable>
 
-        {/* Logout Button */}
-        <TouchableOpacity
-          style={[styles.logoutBtn, { borderColor: COLORS.danger + '44' }]}
-          onPress={handleLogout}
-          activeOpacity={0.75}
-        >
-          <Feather name="log-out" size={17} color={COLORS.danger} />
-          <Text style={styles.logoutText}>{t('logout')}</Text>
-        </TouchableOpacity>
+          {/* Other Navigation Items */}
+          {[
+            { title: t('myWriteups'), subtitle: t('myWriteupsDetail'), icon: 'file-text' as const, route: '/(tabs)' },
+            { title: t('settings'), subtitle: t('settingsDescription'), icon: 'sliders' as const, route: '/settings' },
+          ].map((item) => (
+            <MicroPressable
+              key={item.title}
+              haptic
+              hapticType="selection"
+              scaleDownTo={0.985}
+              style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              onPress={() => router.push(item.route as Href)}
+            >
+              <View style={[styles.menuIcon, { backgroundColor: colors.background }]}>
+                <Feather name={item.icon} size={17} color={colors.textSecondary} />
+              </View>
+              <View style={styles.menuCopy}>
+                <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                <Text style={[styles.menuSubtitle, { color: colors.textMuted }]}>{item.subtitle}</Text>
+              </View>
+              <Feather name="chevron-right" size={17} color={colors.textMuted} />
+            </MicroPressable>
+          ))}
 
-        {/* Ethical Footer */}
-        <View style={styles.footer}>
-          <Feather name="shield" size={15} color={colors.textMuted} />
-          <Text style={[styles.footerText, { color: colors.textMuted }]}>{t('tip')}</Text>
+          {/* Logout Button */}
+          <MicroPressable
+            haptic
+            hapticType="medium"
+            scaleDownTo={0.98}
+            style={[styles.logoutBtn, { borderColor: COLORS.danger + '44' }]}
+            onPress={handleLogout}
+          >
+            <Feather name="log-out" size={17} color={COLORS.danger} />
+            <Text style={styles.logoutText}>{t('logout')}</Text>
+          </MicroPressable>
+
+          {/* Ethical Cybersecurity Tagline */}
+          <View style={styles.footer}>
+            <Feather name="shield" size={15} color={colors.textMuted} />
+            <Text style={[styles.footerText, { color: colors.textMuted }]}>{t('tip')}</Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -261,9 +294,10 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: 18, paddingBottom: 120 },
+  content: { paddingHorizontal: 16, paddingBottom: 120 },
+  shell: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   top: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pageTitle: { fontSize: 19, fontWeight: '700' },
+  pageTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.3 },
   settings: {
     width: 40,
     height: 40,
@@ -272,93 +306,92 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  profile: { alignItems: 'center', paddingTop: 18, paddingBottom: 22 },
+  profile: { alignItems: 'center', paddingTop: 14, paddingBottom: 22 },
   avatar: {
-    width: 82,
-    height: 82,
-    borderRadius: 27,
+    width: 84,
+    height: 84,
+    borderRadius: 28,
     backgroundColor: '#00E5FF12',
-    borderWidth: 1,
-    borderColor: '#00E5FF66',
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 13,
+    marginBottom: 12,
   },
-  initials: { color: COLORS.cyan, fontSize: 23, fontWeight: '800' },
-  name: { fontSize: 21, fontWeight: '800' },
-  handle: { fontSize: 12, marginTop: 4 },
-  bio: { fontSize: 12, marginTop: 12, textAlign: 'center', maxWidth: 290, lineHeight: 18 },
-  chips: { flexDirection: 'row', gap: 8, marginTop: 13 },
+  initials: { color: COLORS.cyan, fontSize: 24, fontWeight: '800', fontFamily: 'SpaceMono' },
+  name: { fontSize: 22, fontWeight: '800', letterSpacing: -0.4 },
+  handle: { fontSize: 12, marginTop: 4, fontFamily: 'SpaceMono' },
+  bio: { fontSize: 13, marginTop: 10, textAlign: 'center', maxWidth: 320, lineHeight: 19 },
+  chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
   chip: {
     borderColor: '#00E5FF55',
     borderWidth: 1,
     backgroundColor: '#00E5FF10',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 8,
   },
   chipGreen: { borderColor: '#10B98155', backgroundColor: '#10B98110' },
-  chipText: { color: COLORS.cyan, fontSize: 11, fontWeight: '700' },
+  chipText: { color: COLORS.cyan, fontSize: 11, fontWeight: '700', fontFamily: 'SpaceMono' },
   chipTextGreen: { color: COLORS.emerald },
-  stats: { flexDirection: 'row', gap: 9, marginBottom: 24 },
+  stats: { flexDirection: 'row', gap: 10, marginBottom: 22 },
   stat: {
     flex: 1,
-    minHeight: 96,
+    minHeight: 92,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: 6,
     paddingVertical: 12,
-    borderRadius: 13,
+    borderRadius: 14,
     borderWidth: 1,
   },
-  statValue: { fontWeight: '800', fontSize: 18 },
-  statLabel: { fontSize: 11 },
+  statValue: { fontWeight: '800', fontSize: 18, fontFamily: 'SpaceMono' },
+  statLabel: { fontSize: 11, fontWeight: '500' },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
   },
-  sectionTitle: { fontSize: 16, fontWeight: '700' },
-  sectionHint: { fontSize: 11 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
+  sectionHint: { fontSize: 11, fontFamily: 'SpaceMono' },
   menuItem: {
-    minHeight: 65,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 13,
-    borderRadius: 12,
+    paddingHorizontal: 14,
+    borderRadius: 14,
     borderWidth: 1,
-    marginBottom: 9,
+    marginBottom: 10,
   },
   menuIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   menuCopy: { flex: 1 },
-  menuTitle: { fontSize: 13, fontWeight: '600' },
+  menuTitle: { fontSize: 14, fontWeight: '600' },
   menuSubtitle: { fontSize: 11, marginTop: 3 },
   logoutBtn: {
     height: 50,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    marginTop: 12,
+    marginTop: 10,
     backgroundColor: COLORS.danger + '10',
   },
-  logoutText: { color: COLORS.danger, fontWeight: '700', fontSize: 13 },
+  logoutText: { color: COLORS.danger, fontWeight: '700', fontSize: 14 },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 7,
-    marginTop: 22,
+    marginTop: 24,
   },
   footerText: { fontSize: 11 },
 });

@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -19,6 +20,8 @@ import { translate } from '@/constants/translations';
 import { supabase } from '@/lib/supabase';
 import { SkeletonList } from '@/components/SkeletonLoader';
 import EmptyState from '@/components/EmptyState';
+import BigTechErrorState from '@/components/BigTechErrorState';
+import MicroPressable from '@/components/MicroPressable';
 
 const CATEGORIES = ['All', 'WebSec', 'Forensics', 'Crypto', 'OSINT', 'NetworkSec'];
 type Profile = { username: string | null } | null;
@@ -38,7 +41,7 @@ export default function HomeScreen() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
+  const [errorObj, setErrorObj] = useState<unknown | null>(null);
   const requestSequence = useRef(0);
   const hasLoadedOnce = useRef(false);
   const { isDark, language } = useContext(ThemeContext);
@@ -50,7 +53,7 @@ export default function HomeScreen() {
     const requestId = ++requestSequence.current;
     if (refresh) setRefreshing(true);
     else if (!hasLoadedOnce.current) setLoading(true);
-    setError('');
+    setErrorObj(null);
 
     let query = supabase
       .from('posts')
@@ -64,7 +67,7 @@ export default function HomeScreen() {
       if (queryError) {
         console.warn('Unable to load writeups:', queryError.message);
         if (!hasLoadedOnce.current) setPosts([]);
-        setError(t('serviceUnavailable'));
+        setErrorObj(queryError);
       } else {
         setPosts((data ?? []) as Post[]);
       }
@@ -72,7 +75,7 @@ export default function HomeScreen() {
       if (requestId !== requestSequence.current) return;
       console.warn('Unable to load writeups:', cause);
       if (!hasLoadedOnce.current) setPosts([]);
-      setError(t('serviceUnavailable'));
+      setErrorObj(cause);
     } finally {
       if (requestId === requestSequence.current) {
         hasLoadedOnce.current = true;
@@ -80,7 +83,7 @@ export default function HomeScreen() {
         setRefreshing(false);
       }
     }
-  }, [category, t]);
+  }, [category]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadPosts());
@@ -96,224 +99,371 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* Search & CTF Quick Link */}
-      <View style={styles.topbar}>
-        <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <Ionicons name="search-outline" size={19} color={colors.textMuted} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder={t('search')}
-            placeholderTextColor={colors.placeholder}
-            style={[styles.searchInput, { color: colors.textPrimary }]}
-            returnKeyType="search"
-          />
-        </View>
-        <TouchableOpacity
-          style={[styles.ctfBadge, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-          onPress={() => router.push('/ctf' as Href)}
-          activeOpacity={0.75}
-          accessibilityLabel="CTF Teams"
-        >
-          <Ionicons name="flag-outline" size={18} color={COLORS.cyan} />
-          <Text style={styles.ctfBadgeText}>CTF</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Category Pills */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.categories}
-      >
-        {CATEGORIES.map((item) => (
-          <TouchableOpacity
-            key={item}
-            onPress={() => setCategory(item)}
-            style={[
-              styles.pill,
-              { backgroundColor: colors.surface, borderColor: colors.cardBorder },
-              category === item && styles.activePill,
-            ]}
-          >
-            <Text
-              style={[
-                styles.pillText,
-                { color: colors.textSecondary },
-                category === item && styles.activeText,
-              ]}
-            >
-              {item === 'All' ? t('all') : item}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
-      <TouchableOpacity
-        style={[styles.learningCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-        onPress={() => router.push('/roadmap' as Href)}
-        activeOpacity={0.78}
-        accessibilityRole="button"
-      >
-        <View style={styles.learningIcon}><Feather name="book-open" size={19} color={COLORS.cyan} /></View>
-        <View style={styles.learningCopy}>
-          <Text numberOfLines={2} style={[styles.learningTitle, { color: colors.textPrimary }]}>{t('homeLearningTitle')}</Text>
-          <Text numberOfLines={1} style={[styles.learningSubtitle, { color: colors.textMuted }]}>{t('homeLearningSubtitle')}</Text>
-        </View>
-        <View style={styles.learningAction}>
-          <Text numberOfLines={1} style={styles.learningActionText}>{t('homeLearningButton')}</Text>
-          <Feather name="arrow-right" size={14} color={COLORS.background} />
-        </View>
-      </TouchableOpacity>
-
-      {!!error && posts.length > 0 && (
-        <View style={[styles.serviceNotice, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-          <Feather name="alert-circle" size={14} color={COLORS.warning} />
-          <Text style={[styles.serviceNoticeText, { color: colors.textSecondary }]}>{error}</Text>
-          <TouchableOpacity onPress={() => void loadPosts(true)} accessibilityRole="button" accessibilityLabel={t('retryText')} hitSlop={8}>
-            <Feather name="refresh-cw" size={15} color={COLORS.cyan} />
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {/* Main Content Feed */}
-      {loading ? (
-        <SkeletonList count={3} />
-      ) : error && posts.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={[styles.message, { color: colors.textSecondary }]}>{error}</Text>
-          <TouchableOpacity onPress={() => { setLoading(true); void loadPosts(); }} accessibilityRole="button">
-            <Text style={styles.retry}>{t('retryText')}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <FlatList
-          data={filteredPosts}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.feed}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void loadPosts(true)}
-              tintColor={COLORS.cyan}
-              colors={[COLORS.cyan]}
+      <View style={styles.shell}>
+        {/* Search Bar & CTF Quick Navigation */}
+        <View style={styles.topbar}>
+          <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+            <Ionicons name="search-outline" size={18} color={colors.textMuted} />
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder={t('search')}
+              placeholderTextColor={colors.placeholder}
+              style={[styles.searchInput, { color: colors.textPrimary }]}
+              returnKeyType="search"
             />
-          }
-          renderItem={({ item, index }) => (
-            <Animated.View entering={FadeInDown.delay(Math.min(index, 5) * 45).duration(260)}>
-              <TouchableOpacity
-                activeOpacity={0.78}
-                onPress={() => router.push(`/writeup/${item.id}` as Href)}
-                style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-              >
-              <View style={styles.cardHeader}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
-                    {(item.profiles?.username ?? 'C').slice(0, 1).toUpperCase()}
-                  </Text>
-                </View>
-                <View style={styles.author}>
-                  <Text style={[styles.username, { color: colors.textPrimary }]}>
-                    {item.profiles?.username ?? 'CyberHub member'}
-                  </Text>
-                  <Text style={[styles.date, { color: colors.textMuted }]}>
-                    {new Date(item.created_at).toLocaleDateString()}
-                  </Text>
-                </View>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{item.category}</Text>
-                </View>
-              </View>
-              <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
-                {item.title}
-              </Text>
-              <Text style={[styles.excerpt, { color: colors.textSecondary }]} numberOfLines={3}>
-                {item.content_markdown}
-              </Text>
-              <View style={styles.cardFooter}>
-                <Text style={styles.readMore}>
-                  Baca writeup <Feather name="arrow-right" size={13} color="#58A6FF" />
-                </Text>
-              </View>
+            {search.length > 0 && (
+              <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
+                <Feather name="x" size={16} color={colors.textMuted} />
               </TouchableOpacity>
-            </Animated.View>
-          )}
-          ListEmptyComponent={
-            normalizedSearch || category !== 'All' ? (
-              <EmptyState icon="search" title={t('noResults')} />
-            ) : (
-              <EmptyState
-                icon="file-text"
-                title={t('emptyState')}
-                actionLabel={t('retryText')}
-                onAction={() => void loadPosts()}
-              />
-            )
-          }
-        />
-      )}
+            )}
+          </View>
 
-      {/* Floating Action Button (FAB) */}
-      <TouchableOpacity
-        style={[styles.fab, { bottom: 74 + insets.bottom }]}
-        activeOpacity={0.8}
-        accessibilityLabel={t('createWriteup')}
-        onPress={() => router.push('/writeup/create' as Href)}
-      >
-        <Ionicons name="add" size={27} color={COLORS.background} />
-      </TouchableOpacity>
+          <MicroPressable
+            haptic
+            hapticType="selection"
+            style={[styles.ctfBadge, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+            onPress={() => router.push('/ctf' as Href)}
+            accessibilityLabel="CTF Teams"
+          >
+            <Ionicons name="flag-outline" size={17} color={COLORS.cyan} />
+            <Text style={styles.ctfBadgeText}>CTF</Text>
+          </MicroPressable>
+        </View>
+
+        {/* Category Filter Horizontal Pills */}
+        <View style={styles.categoriesWrapper}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categories}
+          >
+            {CATEGORIES.map((item) => {
+              const isSelected = category === item;
+              return (
+                <MicroPressable
+                  key={item}
+                  haptic
+                  hapticType="selection"
+                  onPress={() => setCategory(item)}
+                  style={[
+                    styles.pill,
+                    { backgroundColor: colors.surface, borderColor: colors.cardBorder },
+                    isSelected && [styles.activePill, { backgroundColor: isDark ? '#00E5FF16' : '#00E5FF1E', borderColor: COLORS.cyan }],
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.pillText,
+                      { color: colors.textSecondary },
+                      isSelected && styles.activeText,
+                    ]}
+                  >
+                    {item === 'All' ? t('all') : item}
+                  </Text>
+                </MicroPressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+
+        {/* Learning Banner Shortcut Card */}
+        <MicroPressable
+          haptic
+          hapticType="light"
+          scaleDownTo={0.985}
+          style={[styles.learningCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+          onPress={() => router.push('/roadmap' as Href)}
+          accessibilityRole="button"
+        >
+          <View style={styles.learningIcon}>
+            <Feather name="book-open" size={18} color={COLORS.cyan} />
+          </View>
+          <View style={styles.learningCopy}>
+            <Text numberOfLines={1} style={[styles.learningTitle, { color: colors.textPrimary }]}>
+              {t('homeLearningTitle')}
+            </Text>
+            <Text numberOfLines={1} style={[styles.learningSubtitle, { color: colors.textMuted }]}>
+              {t('homeLearningSubtitle')}
+            </Text>
+          </View>
+          <View style={styles.learningAction}>
+            <Text numberOfLines={1} style={styles.learningActionText}>{t('homeLearningButton')}</Text>
+            <Feather name="arrow-right" size={13} color={COLORS.background} />
+          </View>
+        </MicroPressable>
+
+        {/* Floating Offline / Error Notice if cached posts exist */}
+        {!!errorObj && posts.length > 0 && (
+          <View style={[styles.serviceNotice, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+            <Feather name="alert-circle" size={14} color={COLORS.warning} />
+            <Text style={[styles.serviceNoticeText, { color: colors.textSecondary }]} numberOfLines={2}>
+              {t('mascot_sleeping_hint')}
+            </Text>
+            <TouchableOpacity onPress={() => void loadPosts(true)} accessibilityRole="button" accessibilityLabel={t('retryText')} hitSlop={8}>
+              <Feather name="refresh-cw" size={15} color={COLORS.cyan} />
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Main Feed Content Area */}
+        {loading ? (
+          <SkeletonList count={3} />
+        ) : Boolean(errorObj) && posts.length === 0 ? (
+          /* Big Tech Error State with Sleeping Mascot & Diagnostic Code */
+          <ScrollView contentContainerStyle={styles.centerContainer}>
+            <BigTechErrorState
+              error={errorObj}
+              language={language}
+              onRetry={() => {
+                setLoading(true);
+                void loadPosts();
+              }}
+            />
+          </ScrollView>
+        ) : (
+          <FlatList
+            data={filteredPosts}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.feed}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => void loadPosts(true)}
+                tintColor={COLORS.cyan}
+                colors={[COLORS.cyan]}
+              />
+            }
+            renderItem={({ item, index }) => (
+              <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(260)}>
+                <MicroPressable
+                  haptic
+                  hapticType="light"
+                  scaleDownTo={0.985}
+                  onPress={() => router.push(`/writeup/${item.id}` as Href)}
+                  style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                >
+                  <View style={styles.cardHeader}>
+                    <View style={styles.avatar}>
+                      <Text style={styles.avatarText}>
+                        {(item.profiles?.username ?? 'C').slice(0, 1).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={styles.author}>
+                      <Text style={[styles.username, { color: colors.textPrimary }]}>
+                        {item.profiles?.username ?? t('authorDefault')}
+                      </Text>
+                      <Text style={[styles.date, { color: colors.textMuted }]}>
+                        {new Date(item.created_at).toLocaleDateString()}
+                      </Text>
+                    </View>
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{item.category}</Text>
+                    </View>
+                  </View>
+
+                  <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
+                    {item.title}
+                  </Text>
+                  <Text style={[styles.excerpt, { color: colors.textSecondary }]} numberOfLines={3}>
+                    {item.content_markdown}
+                  </Text>
+
+                  <View style={styles.cardFooter}>
+                    <Text style={styles.readMore}>
+                      {t('readWriteup')} <Feather name="arrow-right" size={13} color="#58A6FF" />
+                    </Text>
+                  </View>
+                </MicroPressable>
+              </Animated.View>
+            )}
+            ListEmptyComponent={
+              normalizedSearch || category !== 'All' ? (
+                <EmptyState icon="search" title={t('noResults')} />
+              ) : (
+                <EmptyState
+                  icon="file-text"
+                  title={t('emptyState')}
+                  actionLabel={t('retryText')}
+                  onAction={() => void loadPosts()}
+                />
+              )
+            }
+          />
+        )}
+
+        {/* Floating Action Button (FAB) for Creating Writeup */}
+        <MicroPressable
+          haptic
+          hapticType="medium"
+          scaleDownTo={0.92}
+          style={[styles.fab, { bottom: Platform.OS === 'web' ? 84 : 74 + insets.bottom }]}
+          accessibilityLabel={t('createWriteup')}
+          onPress={() => router.push('/writeup/create' as Href)}
+        >
+          <Ionicons name="add" size={26} color={COLORS.background} />
+        </MicroPressable>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: {
+    flex: 1,
+  },
+  shell: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    position: 'relative',
+  },
   topbar: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 10,
+    paddingBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   search: {
     flex: 1,
-    height: 46,
+    height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
-    paddingHorizontal: 12,
+    gap: 10,
+    paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
   },
-  searchInput: { flex: 1, fontSize: 14 },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '500',
+  },
   ctfBadge: {
-    height: 46,
-    paddingHorizontal: 12,
+    height: 44,
+    paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  ctfBadgeText: { color: COLORS.cyan, fontSize: 13, fontWeight: '700' },
-  categories: { gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
-  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 9, borderWidth: 1 },
-  activePill: { borderColor: COLORS.cyan, backgroundColor: '#00E5FF18' },
-  pillText: { fontWeight: '600', fontSize: 13 },
-  activeText: { color: COLORS.cyan },
-  learningCard: { minHeight: 80, marginHorizontal: 16, marginTop: 2, marginBottom: 6, padding: 11, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  learningIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#00E5FF12', alignItems: 'center', justifyContent: 'center' },
-  learningCopy: { flex: 1, minWidth: 0 },
-  learningTitle: { fontSize: 12, fontWeight: '700' },
-  learningSubtitle: { fontSize: 10, marginTop: 4 },
-  learningAction: { minHeight: 34, paddingHorizontal: 9, borderRadius: 9, backgroundColor: COLORS.cyan, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
-  learningActionText: { color: COLORS.background, fontSize: 10, fontWeight: '800' },
-  serviceNotice: { marginHorizontal: 16, marginBottom: 5, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  serviceNoticeText: { flex: 1, fontSize: 10, lineHeight: 14 },
-  feed: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 120, flexGrow: 1 },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, marginBottom: 12 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 13 },
+  ctfBadgeText: {
+    color: COLORS.cyan,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  categoriesWrapper: {
+    paddingBottom: 8,
+  },
+  categories: {
+    gap: 8,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  pill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  activePill: {
+    borderColor: COLORS.cyan,
+  },
+  pillText: {
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  activeText: {
+    color: COLORS.cyan,
+    fontWeight: '700',
+  },
+  learningCard: {
+    minHeight: 72,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  learningIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#00E5FF14',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  learningCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  learningTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  learningSubtitle: {
+    fontSize: 11,
+    marginTop: 3,
+  },
+  learningAction: {
+    minHeight: 32,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: COLORS.cyan,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  learningActionText: {
+    color: COLORS.background,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  serviceNotice: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 10,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  serviceNoticeText: {
+    flex: 1,
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  feed: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 110,
+    flexGrow: 1,
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
   avatar: {
     width: 36,
     height: 36,
@@ -324,25 +474,64 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: COLORS.cyan, fontWeight: '700' },
-  author: { flex: 1 },
-  username: { fontWeight: '700', fontSize: 13 },
-  date: { fontSize: 11, marginTop: 3 },
+  avatarText: {
+    color: COLORS.cyan,
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  author: {
+    flex: 1,
+  },
+  username: {
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  date: {
+    fontSize: 11,
+    marginTop: 2,
+    fontFamily: 'SpaceMono',
+  },
   badge: {
     borderWidth: 1,
-    borderColor: '#00E5FF66',
+    borderColor: '#00E5FF55',
+    backgroundColor: '#00E5FF0D',
     paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
-  badgeText: { color: COLORS.cyan, fontSize: 10, fontWeight: '700' },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 6 },
-  excerpt: { fontSize: 13, lineHeight: 19 },
-  cardFooter: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
-  readMore: { color: '#58A6FF', fontSize: 12, fontWeight: '600' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  message: { fontSize: 14, textAlign: 'center' },
-  retry: { color: COLORS.cyan, fontWeight: '700' },
+  badgeText: {
+    color: COLORS.cyan,
+    fontSize: 10,
+    fontWeight: '700',
+    fontFamily: 'SpaceMono',
+  },
+  title: {
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 22,
+    marginBottom: 6,
+    letterSpacing: -0.2,
+  },
+  excerpt: {
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  readMore: {
+    color: '#58A6FF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  centerContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
   fab: {
     position: 'absolute',
     right: 20,
@@ -352,6 +541,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.cyan,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 7,
+    elevation: 8,
+    shadowColor: COLORS.cyan,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
   },
 });
