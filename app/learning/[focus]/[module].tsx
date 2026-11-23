@@ -308,7 +308,7 @@ export default function LearningModuleScreen() {
               })}
             </View>
 
-            {answerFeedback === 'correct' ? (
+            {answerFeedback === 'correct' || quizPassed ? (
               <View style={[styles.feedbackBox, { backgroundColor: '#10B98118', borderColor: COLORS.emerald }]}>
                 <Feather name="check" size={16} color={COLORS.emerald} />
                 <Text style={[styles.feedbackText, { color: COLORS.emerald }]}>
@@ -369,6 +369,19 @@ export default function LearningModuleScreen() {
               </>
             )}
           </MicroPressable>
+
+          {(hasPendingSync || (saveNotice.itemKey === itemKey && (saveNotice.savedLocally || saveNotice.failed))) && (
+            <View style={styles.feedbackBox}>
+              <Feather
+                name={saveNotice.itemKey === itemKey && saveNotice.failed ? 'alert-circle' : 'cloud-off'}
+                size={15}
+                color={saveNotice.itemKey === itemKey && saveNotice.failed ? COLORS.warning : colors.textMuted}
+              />
+              <Text style={[styles.feedbackText, { color: colors.textSecondary }]}>
+                {saveNotice.itemKey === itemKey && saveNotice.failed ? t('sync_error') : t('progressSavedLocally')}
+              </Text>
+            </View>
+          )}
 
           {/* Next Module Shortcut Card */}
           {nextModule && (

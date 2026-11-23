@@ -6,6 +6,7 @@ site_url = "http://localhost:8081"
 additional_redirect_urls = [
   "http://localhost:8081/**",
   "http://localhost:8081/auth/callback",
+  "https://cyberhub.expo.app/auth/callback",
   "cyberhub://**",
   "cyberhub://auth/callback",
   "exp://**",

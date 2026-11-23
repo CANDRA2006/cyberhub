@@ -13,6 +13,8 @@ import { getFriendlyAuthError } from '@/lib/authErrors';
 
 WebBrowser.maybeCompleteAuthSession();
 
+const GOOGLE_AUTH_SESSION_TIMEOUT_MS = 45_000;
+
 export default function GoogleAuthButton() {
   const { i18n, t } = useTranslation();
   const { theme } = useTheme();
@@ -40,7 +42,11 @@ export default function GoogleAuthButton() {
 
       if (Platform.OS !== 'web') {
         if (!data.url) throw new Error('OAuth URL was not returned.');
-        const browserResult = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+        const browserResult = await withTimeout(
+          WebBrowser.openAuthSessionAsync(data.url, redirectTo),
+          GOOGLE_AUTH_SESSION_TIMEOUT_MS,
+          'Google sign-in timed out. Return to the app and try again.',
+        );
         if (browserResult.type === 'success') {
           const callback = Linking.parse(browserResult.url);
           const query = callback.queryParams ?? {};

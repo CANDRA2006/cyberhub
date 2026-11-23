@@ -93,7 +93,7 @@ export default function LoginScreen() {
         <View style={styles.brand}><CyberMascot size={70} /><View style={styles.logo}><Feather name="shield" size={27} color={COLORS.cyan} /></View><Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text><Text style={[styles.tagline, { color: colors.textSecondary }]}>{t('auth_subtitle')}</Text></View>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>{isResetMode ? t('forgot_password') : t('login_title')}</Text>
-          {isResetMode && <Text style={[styles.resetDescription, { color: colors.textSecondary }]}>{t('forgot_password_sent')}</Text>}
+          {isResetMode && <Text style={[styles.resetDescription, { color: colors.textSecondary }]}>{t('forgot_password_help')}</Text>}
 
           <Text style={[styles.label, { color: colors.textSecondary }]}>{t('email_placeholder')}</Text>
           <View style={[styles.inputWrap, { backgroundColor: colors.inputBackground, borderColor: emailInvalid ? COLORS.danger : colors.inputBorder }]}>

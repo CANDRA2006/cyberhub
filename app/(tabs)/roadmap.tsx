@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
@@ -11,7 +11,6 @@ import { translate } from '@/constants/translations';
 import { useAuth } from '@/context/AuthContext';
 import { useLearningProgress } from '@/context/LearningProgressContext';
 import MicroPressable from '@/components/MicroPressable';
-import BigTechErrorState from '@/components/BigTechErrorState';
 
 const FOCUS_KEYS: Record<FocusId, { titleKey: string; descKey: string }> = {
   WebSec: { titleKey: 'focusWebSec', descKey: 'focusWebSecDesc' },
@@ -33,6 +32,7 @@ export default function RoadmapScreen() {
   const { completedByItemId, hasPendingSync, isLoading, refresh } = useLearningProgress();
 
   const profileFocus = getInitialFocus(user?.user_metadata?.specialization);
+  const [moduleSearch, setModuleSearch] = useState('');
   const [focusSelection, setFocusSelection] = useState<{
     userId: string | undefined;
     profileFocus: FocusId;
@@ -56,6 +56,12 @@ export default function RoadmapScreen() {
   );
 
   const progress = modules.length > 0 ? Math.round((completedCount / modules.length) * 100) : 0;
+  const normalizedModuleSearch = moduleSearch.trim().toLowerCase();
+  const visibleModules = useMemo(
+    () => modules.filter((item) => `${item.title} ${item.summary}`.toLowerCase().includes(normalizedModuleSearch)),
+    [modules, normalizedModuleSearch],
+  );
+  const nextModule = modules.find((item) => !completedByItemId[getLearningItemId(selectedFocus, item.id)]) ?? modules[0];
 
   const perFocusProgress = (focusId: FocusId) => {
     const items = getLocalizedLearningModules(focusId, language);
@@ -146,6 +152,28 @@ export default function RoadmapScreen() {
             </View>
           </View>
 
+          {nextModule && (
+            <MicroPressable
+              haptic
+              hapticType="light"
+              scaleDownTo={0.985}
+              style={[styles.continueCard, { backgroundColor: isDark ? '#00E5FF12' : '#00E5FF1C', borderColor: '#00E5FF55' }]}
+              onPress={() => router.push(`/learning/${selectedFocus}/${nextModule.id}` as Href)}
+              accessibilityRole="button"
+            >
+              <View style={styles.continueIcon}>
+                <Feather name={completedCount === modules.length ? 'rotate-ccw' : 'play'} size={16} color={COLORS.background} />
+              </View>
+              <View style={styles.continueCopy}>
+                <Text style={styles.continueLabel}>
+                  {completedCount === modules.length ? t('repeatLearning') : completedCount > 0 ? t('continueLearning') : t('startLearning')}
+                </Text>
+                <Text style={[styles.continueTitle, { color: colors.textPrimary }]} numberOfLines={1}>{nextModule.title}</Text>
+              </View>
+              <Feather name="arrow-right" size={18} color={COLORS.cyan} />
+            </MicroPressable>
+          )}
+
           {/* Pending Sync / Offline Notice */}
           {hasPendingSync && (
             <View style={[styles.syncNotice, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
@@ -178,9 +206,27 @@ export default function RoadmapScreen() {
             </Text>
           </View>
 
+          <View style={[styles.moduleSearch, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+            <Feather name="search" size={16} color={colors.textMuted} />
+            <TextInput
+              value={moduleSearch}
+              onChangeText={setModuleSearch}
+              placeholder={t('searchModules')}
+              placeholderTextColor={colors.placeholder}
+              style={[styles.moduleSearchInput, { color: colors.textPrimary }]}
+              returnKeyType="search"
+            />
+            {moduleSearch.length > 0 && (
+              <MicroPressable onPress={() => setModuleSearch('')} accessibilityLabel={t('cancelText')}>
+                <Feather name="x" size={15} color={colors.textMuted} />
+              </MicroPressable>
+            )}
+          </View>
+
           {/* Learning Modules List */}
           <View style={styles.moduleList}>
-            {modules.map((item, index) => {
+            {visibleModules.map((item) => {
+              const index = modules.findIndex((moduleItem) => moduleItem.id === item.id);
               const itemId = getLearningItemId(selectedFocus, item.id);
               const isCompleted = Boolean(completedByItemId[itemId]);
               return (
@@ -227,6 +273,9 @@ export default function RoadmapScreen() {
               );
             })}
           </View>
+          {visibleModules.length === 0 && (
+            <Text style={[styles.noModules, { color: colors.textMuted }]}>{t('noModulesFound')}</Text>
+          )}
 
           {/* Ethical Cybersecurity Practice Note */}
           <View style={[styles.tip, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
@@ -279,6 +328,11 @@ const styles = StyleSheet.create({
   },
   focusChipProgress: { fontSize: 10, fontWeight: '700', fontFamily: 'SpaceMono' },
   summary: { borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 16 },
+  continueCard: { minHeight: 68, borderWidth: 1, borderRadius: 14, marginBottom: 18, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  continueIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: COLORS.cyan, alignItems: 'center', justifyContent: 'center' },
+  continueCopy: { flex: 1, minWidth: 0 },
+  continueLabel: { color: COLORS.cyan, fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
+  continueTitle: { fontSize: 13, fontWeight: '700', marginTop: 3 },
   summaryTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   summaryCopy: { flex: 1 },
   summaryLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
@@ -295,6 +349,9 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   moduleCount: { fontSize: 12, fontFamily: 'SpaceMono' },
   focusDescriptionText: { fontSize: 13, lineHeight: 19, marginTop: 5 },
+  moduleSearch: { minHeight: 42, borderWidth: 1, borderRadius: 11, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 10 },
+  moduleSearchInput: { flex: 1, minWidth: 0, fontSize: 12, paddingVertical: 8 },
+  noModules: { paddingVertical: 24, textAlign: 'center', fontSize: 13 },
   moduleList: { gap: 10 },
   moduleCard: {
     minHeight: 90,

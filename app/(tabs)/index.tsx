@@ -20,8 +20,9 @@ import { translate } from '@/constants/translations';
 import { supabase } from '@/lib/supabase';
 import { SkeletonList } from '@/components/SkeletonLoader';
 import EmptyState from '@/components/EmptyState';
-import BigTechErrorState from '@/components/BigTechErrorState';
 import MicroPressable from '@/components/MicroPressable';
+import CommunityMedia from '@/components/CommunityMedia';
+import { HOME_DEMO_POSTS } from '@/constants/dummyData';
 
 const CATEGORIES = ['All', 'WebSec', 'Forensics', 'Crypto', 'OSINT', 'NetworkSec'];
 type Profile = { username: string | null } | null;
@@ -33,6 +34,9 @@ type Post = {
   created_at: string;
   user_id: string;
   profiles: Profile;
+  media_path?: string | null;
+  media_type?: 'image' | 'video' | null;
+  isDemo?: boolean;
 };
 
 export default function HomeScreen() {
@@ -96,6 +100,11 @@ export default function HomeScreen() {
       .toLowerCase()
       .includes(normalizedSearch),
   );
+  const demoPosts = HOME_DEMO_POSTS.filter((post) =>
+    (category === 'All' || post.category === category)
+    && `${post.title} ${post.profiles.username} ${post.content_markdown}`.toLowerCase().includes(normalizedSearch),
+  );
+  const visiblePosts: Post[] = posts.length > 0 ? filteredPosts : demoPosts;
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
@@ -193,13 +202,16 @@ export default function HomeScreen() {
           </View>
         </MicroPressable>
 
-        {/* Floating Offline / Error Notice if cached posts exist */}
-        {!!errorObj && posts.length > 0 && (
+        {/* Demo content appears while the community feed is still empty. */}
+        {posts.length === 0 && !loading && (
           <View style={[styles.serviceNotice, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
-            <Feather name="alert-circle" size={14} color={COLORS.warning} />
-            <Text style={[styles.serviceNoticeText, { color: colors.textSecondary }]} numberOfLines={2}>
-              {t('mascot_sleeping_hint')}
-            </Text>
+            <Feather name={errorObj ? 'alert-circle' : 'star'} size={14} color={errorObj ? COLORS.warning : COLORS.cyan} />
+            <View style={styles.serviceNoticeCopy}>
+              {!errorObj && <Text style={[styles.serviceNoticeTitle, { color: colors.textPrimary }]}>{t('homeDemoTitle')}</Text>}
+              <Text style={[styles.serviceNoticeText, { color: colors.textSecondary }]} numberOfLines={3}>
+                {errorObj ? t('serviceUnavailable') : t('homeDemoHint')}
+              </Text>
+            </View>
             <TouchableOpacity onPress={() => void loadPosts(true)} accessibilityRole="button" accessibilityLabel={t('retryText')} hitSlop={8}>
               <Feather name="refresh-cw" size={15} color={COLORS.cyan} />
             </TouchableOpacity>
@@ -209,21 +221,9 @@ export default function HomeScreen() {
         {/* Main Feed Content Area */}
         {loading ? (
           <SkeletonList count={3} />
-        ) : Boolean(errorObj) && posts.length === 0 ? (
-          /* Big Tech Error State with Sleeping Mascot & Diagnostic Code */
-          <ScrollView contentContainerStyle={styles.centerContainer}>
-            <BigTechErrorState
-              error={errorObj}
-              language={language}
-              onRetry={() => {
-                setLoading(true);
-                void loadPosts();
-              }}
-            />
-          </ScrollView>
         ) : (
           <FlatList
-            data={filteredPosts}
+            data={visiblePosts}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.feed}
             showsVerticalScrollIndicator={false}
@@ -241,8 +241,9 @@ export default function HomeScreen() {
                   haptic
                   hapticType="light"
                   scaleDownTo={0.985}
-                  onPress={() => router.push(`/writeup/${item.id}` as Href)}
+                  onPress={() => { if (!item.isDemo) router.push(`/writeup/${item.id}` as Href); }}
                   style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                  accessibilityRole={item.isDemo ? undefined : 'button'}
                 >
                   <View style={styles.cardHeader}>
                     <View style={styles.avatar}>
@@ -263,6 +264,13 @@ export default function HomeScreen() {
                     </View>
                   </View>
 
+                  {item.isDemo && (
+                    <View style={styles.demoLabel}>
+                      <Feather name="star" size={11} color={COLORS.cyan} />
+                      <Text style={styles.demoLabelText}>{t('homeDemoLabel')}</Text>
+                    </View>
+                  )}
+
                   <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
                     {item.title}
                   </Text>
@@ -270,9 +278,21 @@ export default function HomeScreen() {
                     {item.content_markdown}
                   </Text>
 
+                  <CommunityMedia
+                    path={item.media_path}
+                    type={item.media_type}
+                    label={item.media_type === 'video' ? t('openVideo') : t('addPhotoVideo')}
+                    videoHint={t('videoAttachmentHint')}
+                    backgroundColor={colors.background}
+                    borderColor={colors.cardBorder}
+                    textColor={colors.textPrimary}
+                    mutedColor={colors.textMuted}
+                  />
+
                   <View style={styles.cardFooter}>
                     <Text style={styles.readMore}>
-                      {t('readWriteup')} <Feather name="arrow-right" size={13} color="#58A6FF" />
+                      {item.isDemo ? t('homeDemoSample') : t('readWriteup')}
+                      {!item.isDemo && <Feather name="arrow-right" size={13} color="#58A6FF" />}
                     </Text>
                   </View>
                 </MicroPressable>
@@ -297,7 +317,7 @@ export default function HomeScreen() {
         <MicroPressable
           haptic
           hapticType="medium"
-          scaleDownTo={0.92}
+          scaleDownTo={0.99}
           style={[styles.fab, { bottom: Platform.OS === 'web' ? 84 : 74 + insets.bottom }]}
           accessibilityLabel={t('createWriteup')}
           onPress={() => router.push('/writeup/create' as Href)}
@@ -446,6 +466,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
   },
+  serviceNoticeCopy: { flex: 1, gap: 3 },
+  serviceNoticeTitle: { fontSize: 12, fontWeight: '700' },
   feed: {
     paddingHorizontal: 16,
     paddingTop: 4,
@@ -464,6 +486,8 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 12,
   },
+  demoLabel: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: '#00E5FF14', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 7, marginTop: -4, marginBottom: 8 },
+  demoLabelText: { color: COLORS.cyan, fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
   avatar: {
     width: 36,
     height: 36,

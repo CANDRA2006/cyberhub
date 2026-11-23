@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { COLORS } from '@/constants/Colors';
@@ -14,15 +14,13 @@ type CyberMascotProps = {
 export function CyberMascot({ size = 72, animated = true, status = 'awake' }: CyberMascotProps) {
   const isSleeping = status === 'sleeping';
   const isError = status === 'error';
-  const isThinking = status === 'thinking';
-
   // Breathing / bobbing animation
-  const bob = useRef(new Animated.Value(0)).current;
+  const bob = useState(() => new Animated.Value(0))[0];
 
   // Sleeping Zzz animations
-  const z1Anim = useRef(new Animated.Value(0)).current;
-  const z2Anim = useRef(new Animated.Value(0)).current;
-  const z3Anim = useRef(new Animated.Value(0)).current;
+  const z1Anim = useState(() => new Animated.Value(0))[0];
+  const z2Anim = useState(() => new Animated.Value(0))[0];
+  const z3Anim = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (!animated) return;
