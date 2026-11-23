@@ -22,6 +22,7 @@ import EmptyState from '@/components/EmptyState';
 import { SkeletonList } from '@/components/SkeletonLoader';
 import BigTechErrorState from '@/components/BigTechErrorState';
 import MicroPressable from '@/components/MicroPressable';
+import CommunityMedia from '@/components/CommunityMedia';
 
 const ROLE_COLORS: Record<string, string> = {
   Web: COLORS.cyan,
@@ -164,6 +165,18 @@ export default function CtfListScreen() {
               {/* Description */}
               <Text style={[styles.description, { color: colors.textSecondary }]}>{item.description}</Text>
 
+              <CommunityMedia
+                path={item.media_path}
+                type={item.media_type}
+                label={item.media_type === 'video' ? t('openVideo') : t('ctfMediaLabel')}
+                videoHint={t('videoAttachmentHint')}
+                backgroundColor={colors.background}
+                borderColor={colors.cardBorder}
+                textColor={colors.textPrimary}
+                mutedColor={colors.textMuted}
+                compact
+              />
+
               {/* Roles Needed Chips */}
               <View style={styles.rolesSection}>
                 <Text style={[styles.rolesLabel, { color: colors.textMuted }]}>{t('ctfLookingFor')}</Text>
@@ -206,7 +219,7 @@ export default function CtfListScreen() {
       <MicroPressable
         haptic
         hapticType="medium"
-        scaleDownTo={0.92}
+        scaleDownTo={0.99}
         style={styles.fab}
         onPress={() => router.push('/ctf/create' as Href)}
         accessibilityLabel={t('ctfCreate')}

@@ -195,11 +195,17 @@ const EN_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: 'Core Concept',
-        paragraphs: ['File extensions do not guarantee content safety. Malicious uploads can lead to remote code execution. Similarly, fetching arbitrary URLs from server contexts can expose internal networks via SSRF.'],
+        paragraphs: [
+          'File extensions do not guarantee content safety. Malicious uploads can lead to remote code execution. Similarly, fetching arbitrary URLs from server contexts can expose internal networks via SSRF.',
+          'Treat the original filename, declared MIME type, and metadata as untrusted. Enforce file-size and count limits before expensive processing, then validate the decoded content with a parser appropriate to the allowed format.',
+        ],
       },
       {
         title: 'Secure Implementation',
-        paragraphs: ['Store uploaded files outside the web root, inspect magic bytes, generate random filenames, and serve via separate static domains. For URL fetchers, enforce strict destination domain allowlists.'],
+        paragraphs: [
+          'Store uploaded files outside the web root, inspect magic bytes, generate random filenames, and serve via separate static domains. For URL fetchers, enforce strict destination domain allowlists.',
+          'Resolve and validate destinations at connection time, repeat checks after redirects, block private and link-local ranges, and cap response size and duration. These controls reduce DNS-rebinding and redirect-based bypasses.',
+        ],
       },
     ],
     practice: 'Define validation rules for avatar uploads: maximum size (2MB), MIME-type verification, and isolated cloud bucket storage.',
@@ -372,11 +378,17 @@ const EN_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: 'Core Concept',
-        paragraphs: ['An algorithm is only as secure as its key storage. Storing keys in plain application files or source code repositories completely negates any cryptographic benefit.'],
+        paragraphs: [
+          'An algorithm is only as secure as its key storage. Storing keys in plain application files or source code repositories completely negates any cryptographic benefit.',
+          'Separate key material from encrypted data and application releases. Grant each service only the operations it needs, and audit key use without placing secret values in logs.',
+        ],
       },
       {
         title: 'Secure Implementation',
-        paragraphs: ['Use dedicated Key Management Systems (AWS KMS, Google Cloud KMS, Vault) or hardware enclaves (iOS Secure Enclave, Android Keystore). Establish clear key rotation and revocation policies.'],
+        paragraphs: [
+          'Use dedicated Key Management Systems (AWS KMS, Google Cloud KMS, Vault) or hardware enclaves (iOS Secure Enclave, Android Keystore). Establish clear key rotation and revocation policies.',
+          'Plan recovery and compromise procedures before a rotation: determine how old data will be re-encrypted, how backups remain readable, and when retired key versions can be destroyed.',
+        ],
       },
     ],
     practice: 'Review how expo-secure-store uses native hardware keychains (Keystore on Android, Keychain on iOS) to store tokens.',
@@ -599,11 +611,17 @@ const EN_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: 'Core Concept',
-        paragraphs: ['Standard file copying alters metadata (access timestamps) and misses deleted or unallocated sectors. Forensic imaging copies every single sector bit-by-bit.'],
+        paragraphs: [
+          'Standard file copying alters metadata (access timestamps) and misses deleted or unallocated sectors. Forensic imaging copies every single sector bit-by-bit.',
+          'Record the source identifier, device condition, time zone, tool and version, operator, and start/end times. On a live incident, agree with the incident lead on whether volatile evidence must be collected first.',
+        ],
       },
       {
         title: 'Secure Implementation',
-        paragraphs: ['Always use hardware or software write-blockers before connecting suspect media, and perform all investigative analysis exclusively on verified forensic copies.'],
+        paragraphs: [
+          'Always use hardware or software write-blockers before connecting suspect media, and perform all investigative analysis exclusively on verified forensic copies.',
+          'Hash the acquired image and its verified copy, then record each transfer and custodian. Matching hashes show that two copies are bit-for-bit equal; they do not by themselves prove who created the evidence or that the collection was complete.',
+        ],
       },
     ],
     practice: 'Inspect write-blocking procedures and explain why mounting suspect drives in read-write mode corrupts evidence.',
@@ -1101,11 +1119,17 @@ const EN_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: 'Core Concept',
-        paragraphs: ['When a network breach occurs, responders must act quickly to contain the spread while preserving evidence required to understand root causes.'],
+        paragraphs: [
+          'When a network breach occurs, responders must act quickly to contain the spread while preserving evidence required to understand root causes.',
+          'Validate the alert, identify the affected asset and owner, estimate business impact, and record confidence before making changes. Follow the organization’s authority and escalation path.',
+        ],
       },
       {
         title: 'Secure Implementation',
-        paragraphs: ['Isolate compromised subnets at the firewall level rather than immediately powering off servers. Preserve network flow logs, capture active sessions, and verify eradication before reconnecting.'],
+        paragraphs: [
+          'Isolate compromised subnets at the firewall level rather than immediately powering off servers. Preserve network flow logs, capture active sessions, and verify eradication before reconnecting.',
+          'Use the narrowest approved containment that stops spread, preserve logs with their time zone and retention context, and monitor restored systems for recurrence. Document who approved each change and when recovery criteria were met.',
+        ],
       },
     ],
     practice: 'Draft an incident response flowchart: from initial high-severity IDS alert to host isolation and post-incident review.',
@@ -1305,11 +1329,17 @@ const ZH_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: '核心原理',
-        paragraphs: ['文件扩展名不能证明内容的真实安全性。恶意上传可能导致远程代码执行。同样，在服务端代为拉取任意 URL 容易遭受 SSRF 攻击泄露内网服务。'],
+        paragraphs: [
+          '文件扩展名不能证明内容的真实安全性。恶意上传可能导致远程代码执行。同样，在服务端代为拉取任意 URL 容易遭受 SSRF 攻击泄露内网服务。',
+          '原始文件名、客户端声明的 MIME 类型和元数据都应视为不可信。在昂贵的处理开始前限制文件大小和数量，再用适合允许格式的解析器验证实际内容。',
+        ],
       },
       {
         title: '安全实践',
-        paragraphs: ['将上传的文件存储在 Web 根目录之外，检查文件魔数，生成无序的随机文件名。针对外部 URL 请求，实施严格的白名单机制并封禁私有内网 IP。'],
+        paragraphs: [
+          '将上传的文件存储在 Web 根目录之外，检查文件魔数，生成无序的随机文件名。针对外部 URL 请求，实施严格的白名单机制并封禁私有内网 IP。',
+          '在建立连接时解析并验证目标；遇到重定向后重新检查，阻止私有及链路本地地址，并限制响应大小和等待时间，以降低 DNS 重绑定和重定向绕过风险。',
+        ],
       },
     ],
     practice: '为头像上传功能制定安全规范：限制 2MB 大小、验证真实 MIME 类型，并在独立存储桶中隔离托管。',
@@ -1482,11 +1512,17 @@ const ZH_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: '核心原理',
-        paragraphs: ['加密算法的强度完全取决于密钥的安全。将密钥明文硬编码在配置文件、应用安装包或代码仓库中，会让加密形同虚设。'],
+        paragraphs: [
+          '加密算法的强度完全取决于密钥的安全。将密钥明文硬编码在配置文件、应用安装包或代码仓库中，会让加密形同虚设。',
+          '密钥材料应与密文和应用发布包分离。为每个服务只授予所需操作，并审计密钥使用情况，同时避免将密钥值写入日志。',
+        ],
       },
       {
         title: '安全实践',
-        paragraphs: ['采用云 KMS、专用硬件加密机 (HSM) 或移动端安全芯片（iOS Secure Enclave / Android Keystore），并制定定期密钥轮转策略。'],
+        paragraphs: [
+          '采用云 KMS、专用硬件加密机 (HSM) 或移动端安全芯片（iOS Secure Enclave / Android Keystore），并制定定期密钥轮转策略。',
+          '轮换前先规划恢复和密钥泄露处置：确定如何重新加密旧数据、如何让备份继续可读，以及何时可以销毁已退役的密钥版本。',
+        ],
       },
     ],
     practice: '了解 expo-secure-store 如何借助移动操作系统底层的硬件密钥库安全保管凭据。',
@@ -1709,11 +1745,17 @@ const ZH_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: '核心原理',
-        paragraphs: ['普通复制会篡改系统访问时间戳，并丢失未分配扇区与已删除碎片。物理镜像则逐扇区复制整块存储介质。'],
+        paragraphs: [
+          '普通复制会篡改系统访问时间戳，并丢失未分配扇区与已删除碎片。物理镜像则逐扇区复制整块存储介质。',
+          '记录证据编号、设备状态、时区、工具及版本、操作人员和起止时间。处理正在发生的事件时，先与事件负责人确认是否需要优先采集易失数据。',
+        ],
       },
       {
         title: '安全实践',
-        paragraphs: ['在接入嫌疑介质前必须连接只读锁（Write Blocker），并始终在只读镜像副本上展开取证分析。'],
+        paragraphs: [
+          '在接入嫌疑介质前必须连接只读锁（Write Blocker），并始终在只读镜像副本上展开取证分析。',
+          '对镜像及其验证副本计算哈希，并记录每次移交和经手人。哈希相同可以说明两份副本逐位一致，但不能单独证明证据由谁创建或采集过程完整无误。',
+        ],
       },
     ],
     practice: '了解硬件只读锁的工作机制，理解为何直接以读写模式挂载嫌疑磁盘会破坏关键证据。',
@@ -2211,11 +2253,17 @@ const ZH_MODULES: Record<string, ModuleLocalization> = {
     sections: [
       {
         title: '核心原理',
-        paragraphs: ['当确凿发生网络入侵时，应急响应团队必须以最快速度阻止威胁扩散，同时谨慎保留现场数据以供根因分析。'],
+        paragraphs: [
+          '当确凿发生网络入侵时，应急响应团队必须以最快速度阻止威胁扩散，同时谨慎保留现场数据以供根因分析。',
+          '变更前先核实告警、确认受影响资产及负责人、评估业务影响并记录判断依据。所有处置都应遵循组织授权和升级流程。',
+        ],
       },
       {
         title: '安全实践',
-        paragraphs: ['优先通过防火墙隔离受害子网通信，切忌盲目强制断电导致内存证据蒸发。在确认彻底清除威胁前切勿贸然恢复上线。'],
+        paragraphs: [
+          '优先通过防火墙隔离受害子网通信，切忌盲目强制断电导致内存证据蒸发。在确认彻底清除威胁前切勿贸然恢复上线。',
+          '使用经批准且范围最小的隔离策略，保留带有时区和保留期限信息的日志，并持续监控恢复后的系统。记录每项变更的批准人、时间以及满足恢复条件的依据。',
+        ],
       },
     ],
     practice: '起草一份应急响应流程图：从接收高危 IDS 告警、主机网络隔离、镜像保全到安全复盘的各步骤责任分工。',

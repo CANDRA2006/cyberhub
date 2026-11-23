@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import {
   Animated,
   Platform,
@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+let lastHapticAt = 0;
+
 type MicroPressableProps = PressableProps & {
   scaleDownTo?: number;
   haptic?: boolean;
@@ -19,8 +22,8 @@ type MicroPressableProps = PressableProps & {
 };
 
 export default function MicroPressable({
-  scaleDownTo = 0.97,
-  haptic = true,
+  scaleDownTo = 0.99,
+  haptic = false,
   hapticType = 'light',
   onPressIn,
   onPressOut,
@@ -30,57 +33,50 @@ export default function MicroPressable({
   disabled,
   ...rest
 }: MicroPressableProps) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useState(() => new Animated.Value(1))[0];
 
   const handlePressIn = (e: GestureResponderEvent) => {
     if (disabled) return;
-    if (haptic && Platform.OS !== 'web') {
+    const now = Date.now();
+    // Reserve haptics for explicitly marked, high-intent actions; routine taps stay quiet.
+    if (haptic && hapticType === 'medium' && Platform.OS !== 'web' && now - lastHapticAt >= 300) {
+      lastHapticAt = now;
       try {
-        if (hapticType === 'selection') {
-          void Haptics.selectionAsync();
-        } else if (hapticType === 'medium') {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        } else {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        }
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       } catch {
         // Haptics not available
       }
     }
 
-    Animated.spring(scale, {
+    Animated.timing(scale, {
       toValue: scaleDownTo,
-      useNativeDriver: true,
-      speed: 35,
-      bounciness: 4,
+      duration: 85,
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
 
     onPressIn?.(e);
   };
 
   const handlePressOut = (e: GestureResponderEvent) => {
-    Animated.spring(scale, {
+    Animated.timing(scale, {
       toValue: 1,
-      useNativeDriver: true,
-      speed: 30,
-      bounciness: 6,
+      duration: 100,
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
 
     onPressOut?.(e);
   };
 
   return (
-    <Animated.View style={[{ transform: [{ scale }] }]}>
-      <Pressable
-        {...rest}
-        disabled={disabled}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        onPress={onPress}
-        style={style}
-      >
-        {children}
-      </Pressable>
-    </Animated.View>
+    <AnimatedPressable
+      {...rest}
+      disabled={disabled}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onPress={onPress}
+      style={(state) => [typeof style === 'function' ? style(state) : style, { transform: [{ scale }] }]}
+    >
+      {children}
+    </AnimatedPressable>
   );
 }

@@ -5,7 +5,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -333,9 +332,11 @@ const styles = StyleSheet.create({
   chipGreen: { borderColor: '#10B98155', backgroundColor: '#10B98110' },
   chipText: { color: COLORS.cyan, fontSize: 11, fontWeight: '700', fontFamily: 'SpaceMono' },
   chipTextGreen: { color: COLORS.emerald },
-  stats: { flexDirection: 'row', gap: 10, marginBottom: 22 },
+  stats: { width: '100%', alignSelf: 'stretch', flexDirection: 'row', gap: 8, marginBottom: 22 },
   stat: {
     flex: 1,
+    flexBasis: 0,
+    minWidth: 0,
     minHeight: 92,
     alignItems: 'center',
     justifyContent: 'center',
