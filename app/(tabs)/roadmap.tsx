@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
@@ -102,6 +102,7 @@ export default function RoadmapScreen() {
                     { backgroundColor: colors.surface, borderColor: selected ? COLORS.cyan : colors.cardBorder },
                     selected && [styles.focusChipSelected, { backgroundColor: isDark ? '#00E5FF12' : '#00E5FF1C' }],
                   ]}
+                  hoverStyle={Platform.OS === 'web' && !selected ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF0C' : '#00E5FF08' } : undefined}
                   onPress={() => setFocusSelection({ userId: user?.id, profileFocus, selectedFocus: item.id })}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
@@ -158,6 +159,11 @@ export default function RoadmapScreen() {
               hapticType="light"
               scaleDownTo={0.985}
               style={[styles.continueCard, { backgroundColor: isDark ? '#00E5FF12' : '#00E5FF1C', borderColor: '#00E5FF55' }]}
+              hoverStyle={Platform.OS === 'web' ? {
+                borderColor: COLORS.cyan,
+                transform: [{ translateY: -2 }],
+                boxShadow: isDark ? '0 8px 24px rgba(0, 229, 255, 0.2)' : '0 6px 18px rgba(0, 229, 255, 0.12)',
+              } as any : undefined}
               onPress={() => router.push(`/learning/${selectedFocus}/${nextModule.id}` as Href)}
               accessibilityRole="button"
             >
@@ -236,6 +242,11 @@ export default function RoadmapScreen() {
                   hapticType="light"
                   scaleDownTo={0.985}
                   style={[styles.moduleCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                  hoverStyle={Platform.OS === 'web' ? {
+                    borderColor: COLORS.cyan,
+                    transform: [{ translateY: -2 }],
+                    boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.4)' : '0 4px 16px rgba(0,0,0,0.06)',
+                  } as any : undefined}
                   onPress={() => router.push(`/learning/${selectedFocus}/${item.id}` as Href)}
                   accessibilityRole="button"
                   accessibilityLabel={`${item.title}, ${isCompleted ? t('moduleRead') : t('readModule')}`}
@@ -257,6 +268,21 @@ export default function RoadmapScreen() {
                       <Text style={[styles.moduleDuration, { color: colors.textMuted }]}>
                         {item.minutes} {t('minutes')}
                       </Text>
+                      {item.difficulty && (
+                        <>
+                          <View style={styles.metaDot} />
+                          <View style={[styles.miniDiffBadge, {
+                            backgroundColor: item.difficulty === 'beginner' ? '#10B98118' : item.difficulty === 'advanced' ? '#EF444418' : '#F59E0B18',
+                            borderColor: item.difficulty === 'beginner' ? COLORS.emerald : item.difficulty === 'advanced' ? COLORS.danger : COLORS.warning,
+                          }]}>
+                            <Text style={[styles.miniDiffText, {
+                              color: item.difficulty === 'beginner' ? COLORS.emerald : item.difficulty === 'advanced' ? COLORS.danger : COLORS.warning,
+                            }]}>
+                              {item.difficulty.toUpperCase()}
+                            </Text>
+                          </View>
+                        </>
+                      )}
                       <View style={styles.metaDot} />
                       <Text
                         style={[
@@ -371,6 +397,8 @@ const styles = StyleSheet.create({
   moduleDescription: { fontSize: 12, lineHeight: 17 },
   moduleMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   moduleDuration: { fontSize: 11, fontFamily: 'SpaceMono' },
+  miniDiffBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 5, borderWidth: 1 },
+  miniDiffText: { fontSize: 9, fontWeight: '800', fontFamily: 'SpaceMono' },
   metaDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: '#6E7681' },
   moduleStatus: { fontSize: 11, fontWeight: '700' },
   tip: { borderWidth: 1, borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 },

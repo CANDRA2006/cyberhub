@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,7 +59,12 @@ export default function WriteupDetailScreen() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
-        <MicroPressable onPress={() => router.back()} style={styles.back} accessibilityLabel={t('askBack')}>
+        <MicroPressable
+          onPress={() => router.back()}
+          style={styles.back}
+          hoverStyle={Platform.OS === 'web' ? { backgroundColor: colors.surface, borderRadius: 10 } : undefined}
+          accessibilityLabel={t('askBack')}
+        >
           <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </MicroPressable>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{t('writeup')}</Text>

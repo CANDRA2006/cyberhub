@@ -159,6 +159,7 @@ export default function CreateWriteupScreen() {
                     accessibilityState={{ selected }}
                     onPress={() => setCategory(item)}
                     style={[styles.chip, { backgroundColor: colors.surface, borderColor: selected ? COLORS.cyan : colors.cardBorder }, selected && { backgroundColor: isDark ? '#00E5FF18' : '#00E5FF24' }]}
+                    hoverStyle={Platform.OS === 'web' && !selected ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF0E' : '#00E5FF08' } : undefined}
                   >
                     <Text style={[styles.chipText, { color: selected ? COLORS.cyan : colors.textSecondary }]}>{item}</Text>
                   </MicroPressable>
@@ -247,6 +248,10 @@ export default function CreateWriteupScreen() {
               onPress={() => void publish()}
               disabled={publishing || !title.trim() || !content.trim()}
               style={[styles.publish, (publishing || !title.trim() || !content.trim()) && styles.disabled]}
+              hoverStyle={Platform.OS === 'web' && !(publishing || !title.trim() || !content.trim()) ? {
+                backgroundColor: '#1AECFF',
+                boxShadow: '0 8px 24px rgba(0, 229, 255, 0.45)',
+              } as any : undefined}
             >
               {publishing
                 ? <ActivityIndicator color={COLORS.background} />

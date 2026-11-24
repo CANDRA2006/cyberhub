@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -69,6 +69,7 @@ export default function SettingsScreen() {
             haptic
             hapticType="selection"
             style={styles.back}
+            hoverStyle={Platform.OS === 'web' ? { backgroundColor: colors.surface, borderRadius: 10 } : undefined}
             onPress={() => router.back()}
             accessibilityLabel="Back"
           >
@@ -89,6 +90,7 @@ export default function SettingsScreen() {
                 hapticType="selection"
                 scaleDownTo={0.99}
                 style={[styles.option, index > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }]}
+                hoverStyle={Platform.OS === 'web' ? { backgroundColor: dark ? '#00E5FF0C' : '#00E5FF08' } : undefined}
                 onPress={() => void changeLanguage(item.code)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: language === item.code }}
@@ -135,6 +137,7 @@ export default function SettingsScreen() {
             scaleDownTo={0.98}
             onPress={handleSignOut}
             style={[styles.logout, { borderColor: COLORS.danger + '44', backgroundColor: COLORS.danger + '10' }]}
+            hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.danger, backgroundColor: COLORS.danger + '22' } : undefined}
           >
             <Feather name="log-out" size={17} color={COLORS.danger} />
             <Text style={styles.logoutText}>{t('logout')}</Text>

@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import {
   Alert,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -164,6 +165,7 @@ export default function ProfileScreen() {
               haptic
               hapticType="selection"
               style={[styles.settings, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.cyan, backgroundColor: COLORS.cyan + '14' } : undefined}
               onPress={() => router.push('/settings' as Href)}
               accessibilityLabel={t('settings')}
             >
@@ -202,6 +204,11 @@ export default function ProfileScreen() {
                 hapticType="light"
                 scaleDownTo={0.98}
                 style={[styles.stat, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                hoverStyle={Platform.OS === 'web' ? {
+                  borderColor: COLORS.cyan,
+                  transform: [{ translateY: -2 }],
+                  boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.45)' : '0 4px 16px rgba(0,0,0,0.06)',
+                } as any : undefined}
               >
                 <Feather name={stat.icon} size={18} color={COLORS.cyan} />
                 <Text style={[styles.statValue, { color: colors.textPrimary }]}>{stat.value}</Text>
@@ -232,6 +239,11 @@ export default function ProfileScreen() {
             hapticType="selection"
             scaleDownTo={0.985}
             style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+            hoverStyle={Platform.OS === 'web' ? {
+              borderColor: COLORS.cyan,
+              transform: [{ translateX: 4 }],
+              backgroundColor: isDark ? '#00E5FF0C' : '#00E5FF08',
+            } as any : undefined}
             onPress={() => router.push('/ctf' as Href)}
           >
             <View style={[styles.menuIcon, { backgroundColor: '#00E5FF18' }]}>
@@ -255,6 +267,10 @@ export default function ProfileScreen() {
               hapticType="selection"
               scaleDownTo={0.985}
               style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              hoverStyle={Platform.OS === 'web' ? {
+                borderColor: COLORS.cyan,
+                transform: [{ translateX: 4 }],
+              } as any : undefined}
               onPress={() => router.push(item.route as Href)}
             >
               <View style={[styles.menuIcon, { backgroundColor: colors.background }]}>
@@ -274,6 +290,10 @@ export default function ProfileScreen() {
             hapticType="medium"
             scaleDownTo={0.98}
             style={[styles.logoutBtn, { borderColor: COLORS.danger + '44' }]}
+            hoverStyle={Platform.OS === 'web' ? {
+              borderColor: COLORS.danger,
+              backgroundColor: COLORS.danger + '22',
+            } : undefined}
             onPress={handleLogout}
           >
             <Feather name="log-out" size={17} color={COLORS.danger} />

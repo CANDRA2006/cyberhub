@@ -193,6 +193,7 @@ export default function CreateCtfTeamScreen() {
                         borderColor: isSelected ? COLORS.cyan : colors.cardBorder,
                       },
                     ]}
+                    hoverStyle={Platform.OS === 'web' && !isSelected ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF0C' : '#00E5FF08' } : undefined}
                   >
                     {isSelected && <Feather name="check" size={13} color={COLORS.cyan} />}
                     <Text
@@ -232,6 +233,7 @@ export default function CreateCtfTeamScreen() {
               hapticType="selection"
               onPress={() => void pickMedia()}
               style={[styles.mediaButton, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF08' : '#00E5FF06' } : undefined}
               accessibilityRole="button"
             >
               <Feather name="image" size={17} color={COLORS.cyan} />
@@ -282,6 +284,10 @@ export default function CreateCtfTeamScreen() {
               hapticType="medium"
               scaleDownTo={0.98}
               style={[styles.submitBtn, submitting && styles.btnDisabled]}
+              hoverStyle={Platform.OS === 'web' && !submitting ? {
+                backgroundColor: '#1AECFF',
+                boxShadow: '0 8px 24px rgba(0, 229, 255, 0.45)',
+              } as any : undefined}
               onPress={handleSubmit}
               disabled={submitting}
             >

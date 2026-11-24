@@ -132,6 +132,7 @@ export default function HomeScreen() {
             haptic
             hapticType="selection"
             style={[styles.ctfBadge, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+            hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF14' : '#00E5FF10' } : undefined}
             onPress={() => router.push('/ctf' as Href)}
             accessibilityLabel="CTF Teams"
           >
@@ -160,6 +161,7 @@ export default function HomeScreen() {
                     { backgroundColor: colors.surface, borderColor: colors.cardBorder },
                     isSelected && [styles.activePill, { backgroundColor: isDark ? '#00E5FF16' : '#00E5FF1E', borderColor: COLORS.cyan }],
                   ]}
+                  hoverStyle={Platform.OS === 'web' && !isSelected ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF0D' : '#00E5FF08' } : undefined}
                 >
                   <Text
                     style={[
@@ -182,6 +184,11 @@ export default function HomeScreen() {
           hapticType="light"
           scaleDownTo={0.985}
           style={[styles.learningCard, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+          hoverStyle={Platform.OS === 'web' ? {
+            borderColor: COLORS.cyan,
+            transform: [{ translateY: -2 }],
+            boxShadow: isDark ? '0 8px 24px rgba(0, 229, 255, 0.18)' : '0 6px 18px rgba(0, 229, 255, 0.12)',
+          } as any : undefined}
           onPress={() => router.push('/roadmap' as Href)}
           accessibilityRole="button"
         >
@@ -243,6 +250,11 @@ export default function HomeScreen() {
                   scaleDownTo={0.985}
                   onPress={() => { if (!item.isDemo) router.push(`/writeup/${item.id}` as Href); }}
                   style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                  hoverStyle={Platform.OS === 'web' ? {
+                    borderColor: COLORS.cyan,
+                    transform: [{ translateY: -2 }],
+                    boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.5)' : '0 6px 20px rgba(0,0,0,0.06)',
+                  } as any : undefined}
                   accessibilityRole={item.isDemo ? undefined : 'button'}
                 >
                   <View style={styles.cardHeader}>
@@ -319,6 +331,10 @@ export default function HomeScreen() {
           hapticType="medium"
           scaleDownTo={0.99}
           style={[styles.fab, { bottom: Platform.OS === 'web' ? 84 : 74 + insets.bottom }]}
+          hoverStyle={Platform.OS === 'web' ? {
+            transform: [{ scale: 1.08 }],
+            boxShadow: '0 8px 24px rgba(0, 229, 255, 0.6)',
+          } as any : undefined}
           accessibilityLabel={t('createWriteup')}
           onPress={() => router.push('/writeup/create' as Href)}
         >

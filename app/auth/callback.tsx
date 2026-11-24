@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, router, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
@@ -18,6 +18,8 @@ export default function AuthCallbackScreen() {
   useEffect(() => { translateRef.current = t; }, [t]);
   const { theme } = useTheme();
   const colors = theme === 'dark' ? COLORS : LIGHT_COLORS;
+  const isDark = theme === 'dark';
+
   const routeParams = useLocalSearchParams<{
     code?: string | string[];
     token_hash?: string | string[];
@@ -28,18 +30,27 @@ export default function AuthCallbackScreen() {
     error_code?: string | string[];
     error_description?: string | string[];
   }>();
+
   const url = Linking.useLinkingURL();
+
   const parsed = useMemo(() => {
     const query = Linking.parse(url ?? '').queryParams ?? {};
-    const fragment = new URLSearchParams(url?.split('#')[1] ?? '');
+    let fragmentParams = new URLSearchParams();
+    if (url && url.includes('#')) {
+      fragmentParams = new URLSearchParams(url.split('#')[1] ?? '');
+    } else if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location.hash) {
+      fragmentParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    }
+
     const value = (key: string) => {
       const fromRoute = routeParams[key as keyof typeof routeParams];
       const fromQuery = query[key];
-      const fromFragment = fragment.get(key);
+      const fromFragment = fragmentParams.get(key);
       const first = Array.isArray(fromRoute) ? fromRoute[0] : fromRoute;
       const queryValue = Array.isArray(fromQuery) ? fromQuery[0] : fromQuery;
       return first ?? queryValue ?? fromFragment ?? undefined;
     };
+
     return {
       code: value('code'),
       tokenHash: value('token_hash'),
@@ -49,19 +60,23 @@ export default function AuthCallbackScreen() {
       error: value('error') ?? value('error_code') ?? value('error_description'),
     };
   }, [url, routeParams]);
+
   const [result, setResult] = useState<{ linkKey: string; error: string } | null>(null);
   const handledLink = useRef('\u0000');
   const isRecovery = parsed.type === 'recovery';
   const hasPayload = Boolean(parsed.code || parsed.tokenHash || (parsed.accessToken && parsed.refreshToken));
   const linkKey = parsed.code ?? parsed.tokenHash ?? (parsed.accessToken && parsed.refreshToken ? `${parsed.accessToken}:${parsed.refreshToken}` : '');
+
   const callbackErrorMessage = parsed.error
     ? getFriendlyAuthError(new Error(parsed.error), 'verify', t)
     : '';
+
   const visibleError = parsed.error
     ? callbackErrorMessage
     : !hasPayload
       ? t('auth_error_verification_link')
       : result?.linkKey === linkKey ? result.error : '';
+
   const processing = !visibleError && result?.linkKey !== linkKey;
 
   useEffect(() => {
@@ -75,37 +90,40 @@ export default function AuthCallbackScreen() {
     const timeout = setTimeout(() => {
       timedOut = true;
       if (active) setResult({ linkKey, error: translateRef.current('auth_error_verification_timeout') });
-    }, 20_000);
+    }, 25_000);
 
     const completeVerification = async () => {
       let session: Session | null = null;
       let exchangeError: Error | null = null;
+
       if (parsed.code) {
-        const result = await withTimeout(
+        const res = await withTimeout(
           exchangeAuthCodeForSession(parsed.code),
           20_000,
           'Authentication callback timed out.',
         );
-        session = result.data.session;
-        exchangeError = result.error;
+        session = res.data.session;
+        exchangeError = res.error;
       } else if (parsed.tokenHash) {
         const acceptedTypes: EmailOtpType[] = ['signup', 'email', 'recovery', 'email_change', 'magiclink', 'invite'];
         const otpType = acceptedTypes.includes(parsed.type as EmailOtpType) ? parsed.type as EmailOtpType : 'signup';
-        const result = await supabase.auth.verifyOtp({ token_hash: parsed.tokenHash, type: otpType });
-        session = result.data.session;
-        exchangeError = result.error;
+        const res = await supabase.auth.verifyOtp({ token_hash: parsed.tokenHash, type: otpType });
+        session = res.data.session;
+        exchangeError = res.error;
       } else if (parsed.accessToken && parsed.refreshToken) {
-        const result = await supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
-        session = result.data.session;
-        exchangeError = result.error;
+        const res = await supabase.auth.setSession({ access_token: parsed.accessToken, refresh_token: parsed.refreshToken });
+        session = res.data.session;
+        exchangeError = res.error;
       }
 
       if (!active || timedOut) return;
+
       if (exchangeError) {
         setResult({ linkKey, error: getFriendlyAuthError(exchangeError, 'verify', translateRef.current) });
-      } else if (!session?.user || !(session.user.email_confirmed_at || session.user.confirmed_at)) {
+      } else if (!session?.user) {
         setResult({ linkKey, error: translateRef.current('auth_error_verification_link') });
       } else {
+        // Authenticated successfully! Navigate smoothly to destination.
         router.replace((isRecovery ? '/auth/reset-password' : '/(tabs)') as Href);
       }
     };
@@ -113,36 +131,98 @@ export default function AuthCallbackScreen() {
     void completeVerification().catch((cause: unknown) => {
       if (active && !timedOut) setResult({ linkKey, error: getFriendlyAuthError(cause, 'verify', translateRef.current) });
     });
+
     return () => {
       active = false;
       clearTimeout(timeout);
     };
-  // Depend on the actual callback values, not the parsed object identity. The
-  // URL hook and route params can update separately with the same auth code;
-  // restarting here would cancel the exchange and the handledLink guard would
-  // then leave the callback stuck in its loading state.
   }, [isRecovery, linkKey, parsed.accessToken, parsed.code, parsed.error, parsed.refreshToken, parsed.tokenHash, parsed.type]);
 
-  return <View style={[styles.screen, { backgroundColor: colors.background }]}>
-    {visibleError ? <>
-      <Feather name="alert-circle" size={28} color={COLORS.danger} />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{t('error_title')}</Text>
-      <Text style={[styles.message, { color: colors.textSecondary }]}>{visibleError}</Text>
-      <TouchableOpacity style={styles.button} onPress={() => router.replace('/(auth)/login')} accessibilityRole="button">
-        <Text style={styles.buttonText}>{t('verification_open_login')}</Text>
-      </TouchableOpacity>
-    </> : <>
-      <ActivityIndicator size="large" color={COLORS.cyan} animating={processing} />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{t('verification_title')}</Text>
-      <Text style={[styles.message, { color: colors.textSecondary }]}>{t('verification_processing')}</Text>
-    </>}
-  </View>;
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <View style={[
+        styles.card,
+        { backgroundColor: colors.surface, borderColor: colors.cardBorder },
+        Platform.OS === 'web' && {
+          // @ts-ignore web only
+          boxShadow: isDark ? '0 20px 40px rgba(0,0,0,0.4)' : '0 8px 30px rgba(0,0,0,0.06)',
+        },
+      ]}>
+        {visibleError ? (
+          <>
+            <View style={styles.errorIconWrap}>
+              <Feather name="alert-circle" size={32} color={COLORS.danger} />
+            </View>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>{t('error_title')}</Text>
+            <Text style={[styles.message, { color: colors.textSecondary }]}>{visibleError}</Text>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() => router.replace('/(auth)/login')}
+              accessibilityRole="button"
+            >
+              <Text style={styles.buttonText}>{t('verification_open_login')}</Text>
+              <Feather name="arrow-right" size={16} color={COLORS.background} />
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <View style={styles.spinnerWrap}>
+              <ActivityIndicator size="large" color={COLORS.cyan} animating={processing} />
+            </View>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>{t('verification_title')}</Text>
+            <Text style={[styles.message, { color: colors.textSecondary }]}>{t('verification_processing')}</Text>
+          </>
+        )}
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
-  title: { fontSize: 19, fontWeight: '700', marginTop: 16, textAlign: 'center' },
-  message: { fontSize: 13, lineHeight: 19, marginTop: 8, textAlign: 'center' },
-  button: { minHeight: 46, paddingHorizontal: 18, borderRadius: 10, backgroundColor: COLORS.cyan, alignItems: 'center', justifyContent: 'center', marginTop: 22 },
-  buttonText: { color: '#0B0F17', fontWeight: '700', fontSize: 13 },
+  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  card: {
+    width: '100%',
+    maxWidth: 440,
+    padding: 32,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    textAlign: 'center',
+  },
+  spinnerWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    backgroundColor: '#00E5FF12',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  errorIconWrap: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    backgroundColor: COLORS.danger + '18',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  title: { fontSize: 20, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
+  message: { fontSize: 13, lineHeight: 20, textAlign: 'center', maxWidth: 340 },
+  button: {
+    minHeight: 48,
+    paddingHorizontal: 22,
+    borderRadius: 12,
+    backgroundColor: COLORS.cyan,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 24,
+    ...(Platform.OS === 'web' ? {
+      // @ts-ignore web only
+      cursor: 'pointer',
+    } : {}),
+  },
+  buttonText: { color: COLORS.background, fontWeight: '700', fontSize: 14 },
 });
