@@ -18,6 +18,7 @@ type MicroPressableProps = PressableProps & {
   haptic?: boolean;
   hapticType?: 'light' | 'medium' | 'selection';
   style?: StyleProp<ViewStyle> | ((state: { pressed: boolean }) => StyleProp<ViewStyle>);
+  hoverStyle?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 };
 
@@ -29,20 +30,31 @@ export default function MicroPressable({
   onPressOut,
   onPress,
   style,
+  hoverStyle,
   children,
   disabled,
   ...rest
 }: MicroPressableProps) {
   const scale = useState(() => new Animated.Value(1))[0];
+  const [isPressed, setIsPressed] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const handlePressIn = (e: GestureResponderEvent) => {
     if (disabled) return;
+    setIsPressed(true);
     const now = Date.now();
-    // Reserve haptics for explicitly marked, high-intent actions; routine taps stay quiet.
     if (haptic && hapticType === 'medium' && Platform.OS !== 'web' && now - lastHapticAt >= 300) {
       lastHapticAt = now;
       try {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } catch {
+        // Haptics not available
+      }
+    }
+    if (haptic && hapticType === 'selection' && Platform.OS !== 'web' && now - lastHapticAt >= 150) {
+      lastHapticAt = now;
+      try {
+        void Haptics.selectionAsync();
       } catch {
         // Haptics not available
       }
@@ -58,6 +70,7 @@ export default function MicroPressable({
   };
 
   const handlePressOut = (e: GestureResponderEvent) => {
+    setIsPressed(false);
     Animated.timing(scale, {
       toValue: 1,
       duration: 100,
@@ -67,14 +80,28 @@ export default function MicroPressable({
     onPressOut?.(e);
   };
 
+  // Web-only hover handlers
+  const hoverHandlers = Platform.OS === 'web' ? {
+    onHoverIn: () => setIsHovered(true),
+    onHoverOut: () => setIsHovered(false),
+  } : {};
+  const resolvedStyle = typeof style === 'function'
+    ? style({ pressed: isPressed, hovered: isHovered })
+    : style;
+
   return (
     <AnimatedPressable
       {...rest}
+      {...hoverHandlers}
       disabled={disabled}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       onPress={onPress}
-      style={(state) => [typeof style === 'function' ? style(state) : style, { transform: [{ scale }] }]}
+      style={[
+        resolvedStyle,
+        isHovered && hoverStyle,
+        { transform: [{ scale }] },
+      ]}
     >
       {children}
     </AnimatedPressable>

@@ -61,6 +61,7 @@ export default function TabLayout() {
             <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.tabBarBackground }]} />
           ),
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarItemStyle: Platform.OS === 'web' ? ({ cursor: 'pointer', transition: 'all 0.15s ease' } as any) : undefined,
       }}
     >
       {(['index', 'roadmap', 'chatbot', 'profile'] as const).map((name) => (
@@ -70,11 +71,29 @@ export default function TabLayout() {
           options={{
             title: translate(language, TITLE_KEYS[name]),
             tabBarIcon: ({ focused, color }) => (
-              <Feather
-                name={ICONS[name]}
-                size={19}
-                color={focused ? COLORS.cyan : String(color ?? colors.tabIconDefault)}
-              />
+              <View style={{ alignItems: 'center', justifyContent: 'center', height: 26 }}>
+                <Feather
+                  name={ICONS[name]}
+                  size={19}
+                  color={focused ? COLORS.cyan : String(color ?? colors.tabIconDefault)}
+                />
+                {focused && (
+                  <View
+                    style={{
+                      width: 4,
+                      height: 4,
+                      borderRadius: 2,
+                      backgroundColor: COLORS.cyan,
+                      marginTop: 2,
+                      ...(Platform.OS === 'web'
+                        ? ({
+                            boxShadow: '0 0 8px #00E5FF',
+                          } as any)
+                        : {}),
+                    }}
+                  />
+                )}
+              </View>
             ),
           }}
         />

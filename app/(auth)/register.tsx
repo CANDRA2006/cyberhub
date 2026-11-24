@@ -282,6 +282,11 @@ export default function RegisterScreen() {
             <TouchableOpacity style={[styles.button, busy && styles.disabled]} onPress={() => void handleRegister()} disabled={busy} activeOpacity={0.8} accessibilityRole="button">
               {busy ? <ActivityIndicator color={COLORS.background} /> : <Text style={styles.buttonText}>{t('btn_register')}</Text>}
             </TouchableOpacity>
+            <View style={styles.divider}>
+              <View style={[styles.dividerLine, { backgroundColor: colors.cardBorder }]} />
+              <Text style={[styles.dividerText, { color: colors.textMuted }]}>atau</Text>
+              <View style={[styles.dividerLine, { backgroundColor: colors.cardBorder }]} />
+            </View>
             <GoogleAuthButton />
             <Link href={'/(auth)/login' as Href} asChild><TouchableOpacity style={styles.linkButton}><Text style={[styles.linkText, { color: colors.textSecondary }]}>{t('back_to_login')}</Text></TouchableOpacity></Link>
           </>}
@@ -303,6 +308,9 @@ const styles = StyleSheet.create({
   chip: { borderRadius: 8, paddingHorizontal: 11, paddingVertical: 8, borderWidth: 1 }, chipSelected: { borderColor: COLORS.cyan, backgroundColor: '#00E5FF18' }, chipText: { fontSize: 12, fontWeight: '600' }, chipTextSelected: { color: COLORS.cyan },
   errorBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 }, errorText: { color: COLORS.danger, flex: 1, fontSize: 12, lineHeight: 17 },
   noticeBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 }, noticeText: { color: COLORS.cyan, flex: 1, fontSize: 12, lineHeight: 17 },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18, marginBottom: 2 },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { fontSize: 12, fontWeight: '600' },
   button: { minHeight: 48, marginTop: 20, borderRadius: 10, backgroundColor: COLORS.cyan, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 14 }, disabled: { opacity: 0.65 }, buttonText: { color: COLORS.background, fontWeight: '700', fontSize: 14, textAlign: 'center' },
   linkButton: { alignItems: 'center', paddingTop: 17, paddingBottom: 3 }, linkText: { fontSize: 13, fontWeight: '600' }, confirmIcon: { alignSelf: 'center', width: 54, height: 54, borderRadius: 18, backgroundColor: '#00E5FF12', borderWidth: 1, borderColor: '#00E5FF55', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   body: { fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 5 }, emailValue: { fontSize: 14, fontWeight: '700', textAlign: 'center', marginTop: 14 },

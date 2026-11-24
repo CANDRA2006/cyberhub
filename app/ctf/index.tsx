@@ -3,6 +3,7 @@ import {
   Alert,
   FlatList,
   Linking,
+  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -142,7 +143,17 @@ export default function CtfListScreen() {
             />
           }
           renderItem={({ item }) => (
-            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+            <MicroPressable
+              haptic
+              hapticType="light"
+              scaleDownTo={0.99}
+              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+              hoverStyle={Platform.OS === 'web' ? {
+                borderColor: COLORS.cyan,
+                transform: [{ translateY: -2 }],
+                boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.45)' : '0 4px 16px rgba(0,0,0,0.06)',
+              } as any : undefined}
+            >
               {/* Card Header */}
               <View style={styles.cardHeader}>
                 <View style={styles.cardInfo}>
@@ -200,7 +211,7 @@ export default function CtfListScreen() {
                   })}
                 </View>
               </View>
-            </View>
+            </MicroPressable>
           )}
           ListEmptyComponent={hasError ? (
             <BigTechErrorState
@@ -221,6 +232,10 @@ export default function CtfListScreen() {
         hapticType="medium"
         scaleDownTo={0.99}
         style={styles.fab}
+        hoverStyle={Platform.OS === 'web' ? {
+          transform: [{ scale: 1.08 }],
+          boxShadow: '0 8px 24px rgba(0, 229, 255, 0.55)',
+        } as any : undefined}
         onPress={() => router.push('/ctf/create' as Href)}
         accessibilityLabel={t('ctfCreate')}
       >

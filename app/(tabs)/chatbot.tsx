@@ -25,6 +25,7 @@ import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { chatbotCopy } from '@/constants/chatbotCopy';
 import { CyberMascot } from '@/components/CyberMascot';
+import MicroPressable from '@/components/MicroPressable';
 
 const HEADER_HEIGHT = 72;
 const MAX_HISTORY = 6;
@@ -494,14 +495,16 @@ export default function ChatbotScreen() {
               <Text style={[styles.safetyNote, { color: colors.textMuted }]}>{t('safetyNote')}</Text>
               <View style={styles.suggestions}>
                 {SUGGESTIONS.map((key) => (
-                  <TouchableOpacity
+                  <MicroPressable
                     key={key}
+                    haptic
+                    hapticType="selection"
                     style={[styles.suggestion, { borderColor: colors.cardBorder, backgroundColor: colors.surface }]}
+                    hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF10' : '#00E5FF08' } : undefined}
                     onPress={() => handleSuggestion(key)}
-                    activeOpacity={0.75}
                   >
                     <Text style={[styles.suggestionText, { color: colors.textSecondary }]}>{t(key)}</Text>
-                  </TouchableOpacity>
+                  </MicroPressable>
                 ))}
               </View>
             </Animated.View>
