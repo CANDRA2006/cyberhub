@@ -23,7 +23,7 @@
 
 ---
 
-## 📋 Identitas Mahasiswa <a id="identitas-mahasiswa"></a>
+## Identitas Mahasiswa <a id="identitas-mahasiswa"></a>
 
 | Informasi | Keterangan |
 | :--- | :--- |
@@ -36,190 +36,191 @@
 
 ---
 
-## 📑 Daftar Isi <a id="daftar-isi"></a>
+## Daftar Isi <a id="daftar-isi"></a>
 
-- [🎯 Gambaran Umum Proyek](#gambaran-umum-proyek)
-- [✨ Fitur-Fitur Utama](#fitur-fitur-utama)
-  - [1. 🛡️ Feed Komunitas & Writeup Teknis](#1-feed-komunitas--writeup-teknis)
-  - [2. 🗺️ Jalur Belajar Terstruktur (Roadmaps)](#2-jalur-belajar-terstruktur-roadmaps)
-  - [3. 🚩 CTF Matchmaking (Perekrutan Tim)](#3-ctf-matchmaking-perekrutan-tim)
-  - [4. 🤖 CyberBot — Asisten Mentor AI](#4-cyberbot--asisten-mentor-ai)
-  - [5. 🔐 Autentikasi & Keamanan Sesi](#5-autentikasi--keamanan-sesi)
-  - [6. 👤 Profil Pengguna & Statistik Real-Time](#6-profil-pengguna--statistik-real-time)
-  - [7. 🌐 Multibahasa & Tema Adaptif](#7-multibahasa--tema-adaptif)
-- [🏗️ Arsitektur & Teknologi](#arsitektur--teknologi)
-- [🗄️ Skema Database & Kebijakan Keamanan (RLS)](#skema-database--kebijakan-keamanan-rls)
-- [📁 Struktur Direktori](#struktur-direktori)
-- [🚀 Panduan Instalasi & Menjalankan Aplikasi](#panduan-instalasi--menjalankan-aplikasi)
+- [Gambaran Umum Proyek](#gambaran-umum-proyek)
+- [Fitur-Fitur Utama](#fitur-fitur-utama)
+  - [1. Feed Komunitas & Writeup Teknis](#1-feed-komunitas--writeup-teknis)
+  - [2. Jalur Belajar Terstruktur (Roadmaps)](#2-jalur-belajar-terstruktur-roadmaps)
+  - [3. CTF Matchmaking (Perekrutan Tim)](#3-ctf-matchmaking-perekrutan-tim)
+  - [4. CyberBot — Asisten Mentor AI](#4-cyberbot--asisten-mentor-ai)
+  - [5. Autentikasi & Keamanan Sesi](#5-autentikasi--keamanan-sesi)
+  - [6. Profil Pengguna & Statistik Real-Time](#6-profil-pengguna--statistik-real-time)
+  - [7. Multibahasa & Tema Adaptif](#7-multibahasa--tema-adaptif)
+- [Arsitektur & Teknologi](#arsitektur--teknologi)
+- [Skema Database & Kebijakan Keamanan (RLS)](#skema-database--kebijakan-keamanan-rls)
+- [Struktur Direktori](#struktur-direktori)
+- [Panduan Instalasi & Menjalankan Aplikasi](#panduan-instalasi--menjalankan-aplikasi)
   - [1. Prasyarat Sistem](#1-prasyarat-sistem)
   - [2. Kloning Repositori & Instalasi Dependensi](#2-kloning-repositori--instalasi-dependensi)
   - [3. Konfigurasi Variabel Lingkungan (.env)](#3-konfigurasi-variabel-lingkungan-env)
   - [4. Konfigurasi Database Supabase & Storage](#4-konfigurasi-database-supabase--storage)
   - [5. Menjalankan Server Development](#5-menjalankan-server-development)
-- [🧪 Validasi Kualitas Kode & Pengujian](#validasi-kualitas-kode--pengujian)
-- [🔒 Praktik Keamanan & Privasi Data](#praktik-keamanan--privasi-data)
-- [🤝 Kontribusi](#kontribusi)
-- [📜 Lisensi](#lisensi)
+- [Validasi Kualitas Kode & Pengujian](#validasi-kualitas-kode--pengujian)
+- [Praktik Keamanan & Privasi Data](#praktik-keamanan--privasi-data)
+- [Kontribusi](#kontribusi)
+- [Lisensi](#lisensi)
 
 ---
 
-## 🎯 Gambaran Umum Proyek <a id="gambaran-umum-proyek"></a>
+## Gambaran Umum Proyek <a id="gambaran-umum-proyek"></a>
 
-**CyberHUB** adalah aplikasi mobile *cross-platform* yang dirancang secara khusus untuk memfasilitasi kebutuhan para pembelajar, akademisi, dan praktisi di ranah keamanan siber (*Cybersecurity*). 
+**CyberHUB** adalah aplikasi mobile cross-platform yang dirancang secara khusus untuk memfasilitasi kebutuhan para pembelajar, akademisi, dan praktisi di ranah keamanan siber (Cybersecurity).
 
-Dalam dunia keamanan informasi modern, tantangan terbesar bagi pemula maupun praktisi adalah kurikulum pembelajaran yang terfragmentasi, sulitnya menemukan rekan satu tim untuk kompetisi *Capture The Flag* (CTF), serta terbatasnya sarana konsultasi teknis yang aman dan beretika. CyberHUB menjawab tantangan ini dengan menyatukan empat pilar utama ke dalam satu antarmuka mobile yang modern, responsif, dan intuitif:
+Dalam dunia keamanan informasi modern, tantangan terbesar bagi pemula maupun praktisi adalah kurikulum pembelajaran yang terfragmentasi, sulitnya menemukan rekan satu tim untuk kompetisi Capture The Flag (CTF), serta terbatasnya sarana konsultasi teknis yang aman dan beretika. CyberHUB menjawab tantangan ini dengan menyatukan empat pilar utama ke dalam satu antarmuka mobile yang modern, responsif, dan intuitif:
 
 1. **Edukasi Terstruktur (Learning Roadmaps):** Modul komprehensif dari level pemula hingga mahir dengan kuis interaktif dan panduan lab hands-on.
 2. **Kolaborasi Komunitas (Community Writeups):** Tempat berbagi dokumentasi temuan keamanan, tutorial eksploitasi terotorisasi, dan analisis kerentanan (CVE).
 3. **Pencarian Tim CTF (Matchmaking):** Membantu pembentukan tim kompetisi siber dengan kualifikasi peran yang jelas dan kontak langsung.
-4. **Asisten AI Terpandu (CyberBot):** Chatbot mentor bertenaga LLM Google Gemini yang dilatih untuk memberikan bimbingan pertahanan (*defensive cybersecurity*).
+4. **Asisten AI Terpandu (CyberBot):** Chatbot mentor bertenaga LLM Google Gemini yang dilatih untuk memberikan bimbingan pertahanan (defensive cybersecurity).
 
 ---
 
-## ✨ Fitur-Fitur Utama <a id="fitur-fitur-utama"></a>
+## Fitur-Fitur Utama <a id="fitur-fitur-utama"></a>
 
-### 1. 🛡️ Feed Komunitas & Writeup Teknis <a id="1-feed-komunitas--writeup-teknis"></a>
+### 1. Feed Komunitas & Writeup Teknis <a id="1-feed-komunitas--writeup-teknis"></a>
 - **5 Kategori Spesifik:** Filter postingan secara instan berdasarkan topik keahlian:
   - `WebSec`: Keamanan aplikasi web (SQLi, XSS, CSRF, SSRF, IDOR).
   - `Forensics`: Analisis memori, pcap lalu lintas jaringan, metadata, dan disk forensic.
   - `Crypto`: Kriptografi klasik, modern cipher, RSA attack, dan hashing.
   - `OSINT`: Investigasi intelijen sumber terbuka, passive footprinting, dan rekonsiliasi data.
   - `NetworkSec`: Keamanan jaringan nirkabel, pemindaian port, firewall, dan tunneling.
-- **Render Markdown Berkualitas Tinggi:** Mendukung pemformatan kode dengan font monospasial (*SpaceMono*), sintaks penulisan blok, tautan aktif, gambar inline, dan tabel.
+- **Render Markdown Berkualitas Tinggi:** Mendukung pemformatan kode dengan font monospasial (SpaceMono), sintaks penulisan blok, tautan aktif, gambar inline, dan tabel.
 - **Dukungan Media Hingga 50 MB:** Lampiran foto dan video tutorial langsung terunggah ke Supabase Storage dengan kompresi optimal.
 - **Sistem Interaksi Sosial Terpadu:**
-  - **Like / Upvote:** Berikan apresiasi pada postingan bermanfaat dengan umpan balik getaran (*haptic feedback*) dan sinkronisasi jumlah suka real-time.
+  - **Like / Upvote:** Berikan apresiasi pada postingan bermanfaat dengan umpan balik getaran (haptic feedback) dan sinkronisasi jumlah suka real-time.
   - **Bookmark / Simpan Artikel:** Simpan artikel writeup pilihan ke dalam koleksi tersimpan lokal maupun awan.
   - **Filter Tab "Tersimpan":** Akses instan ke kumpulan writeup yang telah dibookmark langsung dari bilah filter utama.
   - **Berbagi (Share) & Salin Tautan:** Bagikan tautan artikel melalui menu share native sistem operasi atau salin link ke clipboard dalam sekali ketuk.
   - **Manajemen Konten Aman:** Pemilik postingan memiliki otoritas penuh untuk menghapus artikel buatannya dengan konfirmasi pencegahan salah hapus.
 
-### 2. 🗺️ Jalur Belajar Terstruktur (Roadmaps) <a id="2-jalur-belajar-terstruktur-roadmaps"></a>
+### 2. Jalur Belajar Terstruktur (Roadmaps) <a id="2-jalur-belajar-terstruktur-roadmaps"></a>
 - **4 Jalur Spesialisasi Keilmuan:**
-  - *Web Application Security Fundamentals & Advanced Exploits*
-  - *Digital Forensics & Incident Response (DFIR)*
-  - *Applied Cryptography & Cryptanalysis*
-  - *Network Defense & Penetration Testing*
+  - Web Application Security Fundamentals & Advanced Exploits
+  - Digital Forensics & Incident Response (DFIR)
+  - Applied Cryptography & Cryptanalysis
+  - Network Defense & Penetration Testing
 - **Kurikulum Komprehensif Berbasis Industri:**
   - **Learning Objectives:** Sasaran kompetensi yang jelas pada setiap modul.
   - **Hands-on Lab Scenarios:** Langkah demi langkah persiapan lab aman (Docker / VM terisolasi).
   - **Standar Referensi:** Mengacu pada pedoman internasional seperti OWASP Top 10, NIST SP 800-Series, dan ISO/IEC 27001.
-  - **CVE Case Studies:** Bedah studi kasus kerentanan legendaris dunia nyata (mis. *Log4Shell CVE-2021-44228*, *Heartbleed*, *EternalBlue MS17-010*).
+  - **CVE Case Studies:** Bedah studi kasus kerentanan legendaris dunia nyata (mis. Log4Shell CVE-2021-44228, Heartbleed, EternalBlue MS17-010).
 - **Kuis Evaluasi Interaktif:** Soal evaluasi pemahaman di akhir modul dengan penilaian otomatis dan pembahasan jawaban teknis.
 - **Daftar Tugas Praktik (Task Checklist):** Penandaan progres tugas lab interaktif.
 - **Arsitektur Offline-First:** Seluruh progres belajar tersimpan di `AsyncStorage` lokal dan secara mulus disinkronkan ke tabel `user_roadmap_progress` saat perangkat terhubung ke internet.
 
-### 3. 🚩 CTF Matchmaking (Perekrutan Tim) <a id="3-ctf-matchmaking-perekrutan-tim"></a>
-- **Pencarian Tim Cerdas:** Filter tim kompetisi berdasarkan nama turnamen (mis. *Gemastik*, *CTFTime*, *Cyber Jawara*), visi tim, dan kekosongan peran.
+### 3. CTF Matchmaking (Perekrutan Tim) <a id="3-ctf-matchmaking-perekrutan-tim"></a>
+- **Pencarian Tim Cerdas:** Filter tim kompetisi berdasarkan nama turnamen (mis. Gemastik, CTFTime, Cyber Jawara), visi tim, dan kekosongan peran.
 - **Kategori Peran Sesuai Standar CTF:**
-  - `Web Exploitation`
-  - `Binary Exploitation (Pwn)`
-  - `Reverse Engineering (Rev)`
-  - `Digital Forensics`
-  - `Cryptography`
-  - `Miscellaneous / OSINT`
+  - Web Exploitation
+  - Binary Exploitation (Pwn)
+  - Reverse Engineering (Rev)
+  - Digital Forensics
+  - Cryptography
+  - Miscellaneous / OSINT
 - **Auto-Protocol Contact Links:** Normalisasi otomatis input tautan kontak pengguna:
   - Nomor ponsel / WhatsApp langsung diformat menjadi tautan `https://wa.me/...`
   - Username Telegram otomatis diformat menjadi tautan `https://t.me/...`
   - Tautan undangan Discord (`discord.gg/...`) divalidasi secara ketat.
-- **Otoritas Manajemen Tim:** Kapten tim (*leader*) memiliki hak eksklusif untuk memperbarui detail rekrutmen atau menghapusnya jika kuota telah terpenuhi.
+- **Otoritas Manajemen Tim:** Kapten tim (leader) memiliki hak eksklusif untuk memperbarui detail rekrutmen atau menghapusnya jika kuota telah terpenuhi.
 
-### 4. 🤖 CyberBot — Asisten Mentor AI <a id="4-cyberbot--asisten-mentor-ai"></a>
-- **Didukung Google Gemini AI:** Berjalan melalui komputasi tanpa server (*Serverless Deno Runtime*) pada Supabase Edge Functions.
+### 4. CyberBot — Asisten Mentor AI <a id="4-cyberbot--asisten-mentor-ai"></a>
+- **Didukung Google Gemini AI:** Berjalan melalui komputasi tanpa server (Serverless Deno Runtime) pada Supabase Edge Functions.
 - **Etika & Panduan Pertahanan (Defensive Cybersecurity):**
-  - Mengedukasi cara menganalisis kerentanan, menulis kode remediasi (*patching*), dan mengamankan konfigurasi sistem.
-  - Menerapkan batasan etika (*safety guardrails*): Menolak memberikan skrip serangan perusakan ilegal dan mengarahkan pengguna pada lingkungan lab resmi.
+  - Mengedukasi cara menganalisis kerentanan, menulis kode remediasi (patching), dan mengamankan konfigurasi sistem.
+  - Menerapkan batasan etika (safety guardrails): Menolak memberikan skrip serangan perusakan ilegal dan mengarahkan pengguna pada lingkungan lab resmi.
 - **Penyimpanan Sesi Percakapan Awam:** Riwayat obrolan disimpan secara terstruktur di database PostgreSQL (`chat_conversations` & `chat_messages`), memungkinkan pengguna melanjutkan sesi tanya jawab kapan saja.
 
-### 5. 🔐 Autentikasi & Keamanan Sesi <a id="5-autentikasi--keamanan-sesi"></a>
+### 5. Autentikasi & Keamanan Sesi <a id="5-autentikasi--keamanan-sesi"></a>
 - **Multi-Metode Autentikasi:**
   - Masuk & Daftar akun dengan Email dan Password terenkripsi.
   - Verifikasi Email menggunakan kode OTP 6-digit.
   - Single Sign-On (SSO) Google OAuth melalui protokol PKCE.
-  - Mode Tamu (*Guest Mode*) untuk eksplorasi langsung tanpa registrasi awal.
+  - Mode Tamu (Guest Mode) untuk eksplorasi langsung tanpa registrasi awal.
 - **Penyimpanan Token Aman Terfragmentasi (`LargeSecureStoreAdapter`):**
   - Mengatasi limit penyimpanan per-item `expo-secure-store` pada Android/iOS dengan memecah payload token menjadi potongan 1800-byte yang terenkripsi di keychain / Keystore perangkat.
   - Fallback aman untuk platform Web menggunakan `AsyncStorage`.
 - **Provisioning Profil Otomatis:** Trigger database PostgreSQL `on_auth_user_created` otomatis menginisialisasi profil baru pada tabel `profiles` saat akun berhasil dibuat.
 
-### 6. 👤 Profil Pengguna & Statistik Real-Time <a id="6-profil-pengguna--statistik-real-time"></a>
+### 6. Profil Pengguna & Statistik Real-Time <a id="6-profil-pengguna--statistik-real-time"></a>
 - **Metrik Analitik Pengguna:**
   - Jumlah total writeup teknis yang dipublikasikan.
-  - Akumulasi tanda suka (*likes received*) dari seluruh pembaca.
-  - Persentase penyelesaian modul jalur belajar (*roadmap completion rate*).
+  - Akumulasi tanda suka (likes received) dari seluruh pembaca.
+  - Persentase penyelesaian modul jalur belajar (roadmap completion rate).
 - **Pengaturan Akun & Personalisasi:**
-  - Pemilihan spesialisasi utama (*Primary Specialization*).
+  - Pemilihan spesialisasi utama (Primary Specialization).
   - Pengaturan tautan profil dan identitas keamanan.
 
-### 7. 🌐 Multibahasa & Tema Adaptif <a id="7-multibahasa--tema-adaptif"></a>
+### 7. Multibahasa & Tema Adaptif <a id="7-multibahasa--tema-adaptif"></a>
 - **Dukungan 3 Bahasa Internasional:**
-  - 🇮🇩 Bahasa Indonesia (`id`)
-  - 🇺🇸 English (`en`)
-  - 🇨🇳 Chinese / 简体中文 (`zh`)
+  - Bahasa Indonesia (`id`)
+  - English (`en`)
+  - Chinese / Mandarin (`zh`)
   - Seluruh label, modul belajar, deskripsi menu, dan notifikasi berpindah seketika tanpa perlu memuat ulang aplikasi.
 - **Tema Cyberpunk Gelap & Terang:**
-  - *Dark Cyber Aesthetic*: Latar hitam pekat `#0B0F17` dengan aksen neon cyan `#00F0FF` dan emerald `#00FF9D`.
-  - *Light Clean Mode*: Tema terang dengan rasio kontras tinggi yang memenuhi standar aksesibilitas WCAG.
+  - Dark Cyber Aesthetic: Latar hitam pekat `#0B0F17` dengan aksen neon cyan `#00F0FF` dan emerald `#00FF9D`.
+  - Light Clean Mode: Tema terang dengan rasio kontras tinggi yang memenuhi standar aksesibilitas WCAG.
 - **Maskot & Penanganan Kesalahan Ramah:**
-  - Komponen `CyberMascot` animasi untuk menampilkan status kosong (*empty state*), proses memuat (*loading*), dan layar rute tak ditemukan (*404 Not Found*).
+  - Komponen `CyberMascot` animasi untuk menampilkan status kosong (empty state), proses memuat (loading), dan layar rute tak ditemukan (404 Not Found).
 
 ---
 
-## 🏗️ Arsitektur & Teknologi <a id="arsitektur--teknologi"></a>
+## Arsitektur & Teknologi <a id="arsitektur--teknologi"></a>
 
 CyberHUB dibangun dengan arsitektur modern berstandar industri yang memisahkan presentasi antarmuka klien, manajemen data offline, dan layanan komputasi awan backend:
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                       CyberHUB Client (Mobile App)                       │
-├─────────────────────────────────────────────────────────────────────────┤
-│  Frontend Framework : Expo SDK 58 (React Native 0.88.1, React 19)       │
-│  Routing & Layout   : Expo Router v58 (File-based Routing & Deep Links) │
-│  UI & Animations    : React Native Reanimated & Safe Area Context       │
-│  Typography & Icons : SpaceMono Font & Vector Icons (Feather/Ionicons)  │
-│  Internationalization: i18next & react-i18next (ID, EN, ZH)            │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-          ┌──────────────────────────┴──────────────────────────┐
-          ▼                                                     ▼
-┌───────────────────────────────────┐ ┌───────────────────────────────────┐
-│        Client Data Layer          │ │       Networking & Realtime       │
-├───────────────────────────────────┤ ├───────────────────────────────────┤
-│ • LargeSecureStoreAdapter (PKCE)  │ │ • Supabase JS Client v2           │
-│ • Local Storage: AsyncStorage     │ │ • Web Polyfills & Safe URL Parser │
-│ • State: Auth, Theme, Progress    │ │ • Expo Image Picker & Linking     │
-└───────────────────────────────────┘ └───────────────────────────────────┘
-                                     │
-                                     ▼ HTTPS / WSS
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     Backend & Cloud Services (Supabase)                 │
-├─────────────────────────────────────────────────────────────────────────┤
-│  Authentication : Supabase Auth (Email OTP, Password, Google OAuth)     │
-│  PostgreSQL DB  : Managed DB with Row-Level Security (RLS)              │
-│  Object Storage : Bucket 'community-media' (Max 50 MB, Photos/Videos)   │
-│  Serverless Edge: Deno Function (`chatbot`) + Google Gemini AI          │
-└─────────────────────────────────────────────────────────────────────────┘
++-------------------------------------------------------------------------+
+|                       CyberHUB Client (Mobile App)                      |
++-------------------------------------------------------------------------+
+|  Frontend Framework : Expo SDK 58 (React Native 0.88.1, React 19)       |
+|  Routing & Layout   : Expo Router v58 (File-based Routing & Deep Links) |
+|  UI & Animations    : React Native Reanimated & Safe Area Context       |
+|  Typography & Icons : SpaceMono Font & Vector Icons (Feather/Ionicons)  |
+|  Internationalization: i18next & react-i18next (ID, EN, ZH)            |
++------------------------------------+------------------------------------+
+                                     |
+          +--------------------------+--------------------------+
+          |                                                     |
+          v                                                     v
++-----------------------------------+ +-----------------------------------+
+|        Client Data Layer          | |       Networking & Realtime       |
++-----------------------------------+ +-----------------------------------+
+| - LargeSecureStoreAdapter (PKCE)  | | - Supabase JS Client v2           |
+| - Local Storage: AsyncStorage     | | - Web Polyfills & Safe URL Parser |
+| - State: Auth, Theme, Progress    | | - Expo Image Picker & Linking     |
++-----------------------------------+ +-----------------------------------+
+                                     |
+                                     v HTTPS / WSS
++-------------------------------------------------------------------------+
+|                     Backend & Cloud Services (Supabase)                 |
++-------------------------------------------------------------------------+
+|  Authentication : Supabase Auth (Email OTP, Password, Google OAuth)     |
+|  PostgreSQL DB  : Managed DB with Row-Level Security (RLS)              |
+|  Object Storage : Bucket 'community-media' (Max 50 MB, Photos/Videos)   |
+|  Serverless Edge: Deno Function ('chatbot') + Google Gemini AI          |
++-------------------------------------------------------------------------+
 ```
 
 ---
 
-## 🗄️ Skema Database & Kebijakan Keamanan (RLS) <a id="skema-database--kebijakan-keamanan-rls"></a>
+## Skema Database & Kebijakan Keamanan (RLS) <a id="skema-database--kebijakan-keamanan-rls"></a>
 
-Database CyberHUB berjalan di atas **PostgreSQL** yang diamankan secara ketat menggunakan **Row-Level Security (RLS)**. Setiap operasi baca dan tulis dibatasi berdasarkan konteks autentikasi pengguna:
+Database CyberHUB berjalan di atas PostgreSQL yang diamankan secara ketat menggunakan Row-Level Security (RLS). Setiap operasi baca dan tulis dibatasi berdasarkan konteks autentikasi pengguna:
 
 | Nama Tabel / Objek | Deskripsi | Kebijakan Keamanan (RLS) |
 | :--- | :--- | :--- |
-| **`public.profiles`** | Informasi identitas pengguna, username, avatar, dan spesialisasi keilmuan. | • `SELECT`: Publik (untuk memuat profil penulis).<br>• `INSERT/UPDATE`: Hanya pemilik akun (`auth.uid() = id`). |
-| **`public.posts`** | Writeup komunitas, kategori topik, konten markdown, tag, dan media lampiran. | • `SELECT`: Publik.<br>• `INSERT/UPDATE/DELETE`: Hanya penulis postingan (`auth.uid() = user_id`). |
-| **`public.ctf_teams`** | Informasi tim CTF, kualifikasi peran, target kompetisi, dan tautan kontak. | • `SELECT`: Publik.<br>• `INSERT`: Pengguna terautentikasi.<br>• `UPDATE/DELETE`: Hanya ketua tim (`auth.uid() = leader_id`). |
-| **`public.user_roadmap_progress`**| Rekam jejak modul belajar yang diselesaikan, skor kuis, dan status kelulusan. | • `SELECT/INSERT/UPDATE/DELETE`: Terisolasi hanya untuk pemilik progres (`auth.uid() = user_id`). |
-| **`public.chat_conversations`** | Daftar sesi tanya-jawab antara pengguna dengan CyberBot AI. | • `ALL`: Terisolasi penuh untuk pemilik percakapan (`auth.uid() = user_id`). |
-| **`public.chat_messages`** | Riwayat pesan dan balasan AI di dalam percakapan tertentu. | • `ALL`: Terisolasi penuh untuk pemilik percakapan (`auth.uid() = user_id`). |
-| **`storage.buckets: community-media`** | Wadah penyimpanan berkas media gambar dan video (hingga 50 MB). | • `SELECT`: Terbuka untuk umum.<br>• `INSERT/UPDATE/DELETE`: Dibatasi pada folder ID pengguna (`(storage.foldername(name))[1] = auth.uid()`). |
+| **`public.profiles`** | Informasi identitas pengguna, username, avatar, dan spesialisasi keilmuan. | - `SELECT`: Publik (untuk memuat profil penulis).<br>- `INSERT/UPDATE`: Hanya pemilik akun (`auth.uid() = id`). |
+| **`public.posts`** | Writeup komunitas, kategori topik, konten markdown, tag, dan media lampiran. | - `SELECT`: Publik.<br>- `INSERT/UPDATE/DELETE`: Hanya penulis postingan (`auth.uid() = user_id`). |
+| **`public.ctf_teams`** | Informasi tim CTF, kualifikasi peran, target kompetisi, dan tautan kontak. | - `SELECT`: Publik.<br>- `INSERT`: Pengguna terautentikasi.<br>- `UPDATE/DELETE`: Hanya ketua tim (`auth.uid() = leader_id`). |
+| **`public.user_roadmap_progress`**| Rekam jejak modul belajar yang diselesaikan, skor kuis, dan status kelulusan. | - `SELECT/INSERT/UPDATE/DELETE`: Terisolasi hanya untuk pemilik progres (`auth.uid() = user_id`). |
+| **`public.chat_conversations`** | Daftar sesi tanya-jawab antara pengguna dengan CyberBot AI. | - `ALL`: Terisolasi penuh untuk pemilik percakapan (`auth.uid() = user_id`). |
+| **`public.chat_messages`** | Riwayat pesan dan balasan AI di dalam percakapan tertentu. | - `ALL`: Terisolasi penuh untuk pemilik percakapan (`auth.uid() = user_id`). |
+| **`storage.buckets: community-media`** | Wadah penyimpanan berkas media gambar dan video (hingga 50 MB). | - `SELECT`: Terbuka untuk umum.<br>- `INSERT/UPDATE/DELETE`: Dibatasi pada folder ID pengguna (`(storage.foldername(name))[1] = auth.uid()`). |
 
 ---
 
-## 📁 Struktur Direktori <a id="struktur-direktori"></a>
+## Struktur Direktori <a id="struktur-direktori"></a>
 
 ```plaintext
 cyberhub/
@@ -289,7 +290,7 @@ cyberhub/
 
 ---
 
-## 🚀 Panduan Instalasi & Menjalankan Aplikasi <a id="panduan-instalasi--menjalankan-aplikasi"></a>
+## Panduan Instalasi & Menjalankan Aplikasi <a id="panduan-instalasi--menjalankan-aplikasi"></a>
 
 ### 1. Prasyarat Sistem <a id="1-prasyarat-sistem"></a>
 Pastikan perangkat komputer Anda telah terinstal perangkat lunak berikut:
@@ -310,8 +311,8 @@ cd cyberhub
 npm install
 ```
 
-### 3. Konfigurasi Variabel Lingkungan (`.env`) <a id="3-konfigurasi-variabel-lingkungan-env"></a>
-Buat berkas bernama `.env` pada *root* direktori `cyberhub/` dengan mencontoh berkas `.env.example`:
+### 3. Konfigurasi Variabel Lingkungan (.env) <a id="3-konfigurasi-variabel-lingkungan-env"></a>
+Buat berkas bernama `.env` pada root direktori `cyberhub/` dengan mencontoh berkas `.env.example`:
 
 ```env
 # URL Proyek Supabase Anda
@@ -328,14 +329,14 @@ EXPO_PUBLIC_WEB_APP_URL=https://cyberhub.expo.app
 ```
 
 > [!NOTE]
-> Pastikan Anda telah menambahkan `cyberhub://auth/callback` dan `<web-app-url>/auth/callback` ke dalam daftar **Redirect URLs** pada dashboard *Supabase Authentication -> URL Configuration*.
+> Pastikan Anda telah menambahkan `cyberhub://auth/callback` dan `<web-app-url>/auth/callback` ke dalam daftar Redirect URLs pada dashboard Supabase Authentication -> URL Configuration.
 
 ### 4. Konfigurasi Database Supabase & Storage <a id="4-konfigurasi-database-supabase--storage"></a>
 Jika Anda menggunakan instance Supabase mandiri, jalankan migrasi SQL yang tersedia di folder `supabase/migrations/`:
-1. Buka **SQL Editor** pada dashboard Supabase.
+1. Buka SQL Editor pada dashboard Supabase.
 2. Jalankan skrip migrasi berurutan mulai dari `20261101000000_profiles_auth_trigger.sql` hingga migrasi terbaru `20261119100000_community_media.sql`.
 3. Pastikan bucket storage `community-media` telah aktif dengan status publik dan batas ukuran berkas 50 MB (52.428.800 bytes).
-4. Untuk mengaktifkan fitur AI Mentor, terapkan Edge Function pada folder `supabase/functions/chatbot/` dan konfigurasikan *secret* `GEMINI_API_KEY`.
+4. Untuk mengaktifkan fitur AI Mentor, terapkan Edge Function pada folder `supabase/functions/chatbot/` dan konfigurasikan secret `GEMINI_API_KEY`.
 
 ### 5. Menjalankan Server Development <a id="5-menjalankan-server-development"></a>
 Jalankan bundler Metro Expo untuk memulai server pengembangan:
@@ -346,14 +347,14 @@ npx expo start
 ```
 
 Setelah antarmuka Metro bundler muncul di terminal:
-- Pindai kode QR menggunakan kamera ponsel atau aplikasi **Expo Go** (Android/iOS).
-- Tekan tombol **`a`** untuk membuka pada **Android Emulator**.
-- Tekan tombol **`i`** untuk membuka pada **iOS Simulator**.
-- Tekan tombol **`w`** untuk membuka pada **Web Browser**.
+- Pindai kode QR menggunakan kamera ponsel atau aplikasi Expo Go (Android/iOS).
+- Tekan tombol `a` untuk membuka pada Android Emulator.
+- Tekan tombol `i` untuk membuka pada iOS Simulator.
+- Tekan tombol `w` untuk membuka pada Web Browser.
 
 ---
 
-## 🧪 Validasi Kualitas Kode & Pengujian <a id="validasi-kualitas-kode--pengujian"></a>
+## Validasi Kualitas Kode & Pengujian <a id="validasi-kualitas-kode--pengujian"></a>
 
 Untuk memastikan stabilitas, performa optimal, dan kepatuhan standar industri, proyek ini menerapkan serangkaian pengujian statis dan dinamis:
 
@@ -378,34 +379,34 @@ npx expo-doctor
 
 ---
 
-## 🔒 Praktik Keamanan & Privasi Data <a id="praktik-keamanan--privasi-data"></a>
+## Praktik Keamanan & Privasi Data <a id="praktik-keamanan--privasi-data"></a>
 
-Aplikasi CyberHUB mengimplementasikan prinsip *Security by Design* dan *Defense in Depth*:
+Aplikasi CyberHUB mengimplementasikan prinsip Security by Design dan Defense in Depth:
 1. **Row-Level Security (RLS) Menyeluruh:** Setiap akses baca dan modifikasi data dibatasi di level database engine PostgreSQL, mencegah pengubahan data lintas pengguna meskipun API key publik digunakan.
-2. **PKCE Flow (Proof Key for Code Exchange):** Pertukaran token autentikasi mobile menggunakan protokol otorisasi PKCE untuk melindungi dari ancaman pembajakan kode otorisasi (*authorization code interception*).
+2. **PKCE Flow (Proof Key for Code Exchange):** Pertukaran token autentikasi mobile menggunakan protokol otorisasi PKCE untuk melindungi dari ancaman pembajakan kode otorisasi (authorization code interception).
 3. **Penyimpanan Kredensial Terenkripsi:** Token akses dan refresh disimpan dalam storage terenkripsi hardware tingkat OS melalui `expo-secure-store`.
 4. **Validasi Media & Pembatasan Tipe:** File upload pada bucket storage dibatasi hanya untuk format gambar dan video terverifikasi dengan ukuran maksimum 50 MB per berkas.
 5. **AI Safety Boundaries:** CyberBot diprogram untuk menolak pembuatan malware dan instruksi peretasan destruktif, dengan fokus eksklusif pada pembinaan etika dan pertahanan siber.
 
 ---
 
-## 🤝 Kontribusi <a id="kontribusi"></a>
+## Kontribusi <a id="kontribusi"></a>
 
 Kontribusi untuk pengembangan platform CyberHUB sangat terbuka bagi siapa saja:
-1. *Fork* repositori ini.
+1. Fork repositori ini.
 2. Buat branch fitur baru (`git checkout -b feature/FiturKerenAnda`).
-3. Lakukan *commit* perubahan (`git commit -m "feat: Menambahkan modul analisis kriptografi modern"`).
+3. Lakukan commit perubahan (`git commit -m "feat: Menambahkan modul analisis kriptografi modern"`).
 4. Pastikan `npx tsc --noEmit` dan `npx eslint .` lulus tanpa error.
-5. *Push* branch Anda (`git push origin feature/FiturKerenAnda`).
-6. Ajukan *Pull Request* baru dengan deskripsi perubahan yang jelas.
+5. Push branch Anda (`git push origin feature/FiturKerenAnda`).
+6. Ajukan Pull Request baru dengan deskripsi perubahan yang jelas.
 
 ---
 
-## 📜 Lisensi <a id="lisensi"></a>
+## Lisensi <a id="lisensi"></a>
 
-Proyek **CyberHUB** ini dilisensikan di bawah ketentuan **MIT License**. Anda bebas menggunakan, memodifikasi, dan mendistribusikan kode ini untuk tujuan akademis, riset, maupun pengembangan perangkat lunak dengan tetap menyertakan atribusi hak cipta asli.
+Proyek CyberHUB ini dilisensikan di bawah ketentuan MIT License. Anda bebas menggunakan, memodifikasi, dan mendistribusikan kode ini untuk tujuan akademis, riset, maupun pengembangan perangkat lunak dengan tetap menyertakan atribusi hak cipta asli.
 
-Hak Cipta (c) 2026 **Candra Sya'bana Putra Gunadi** & Kontributor CyberHUB.
+Hak Cipta (c) 2026 Candra Sya'bana Putra Gunadi & Kontributor CyberHUB.
 
 <p align="center">
   <a href="LICENSE">

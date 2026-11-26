@@ -23,7 +23,7 @@
 
 ---
 
-## 📋 Student Credentials <a id="student-credentials"></a>
+## Student Credentials <a id="student-credentials"></a>
 
 | Information | Details |
 | :--- | :--- |
@@ -36,38 +36,38 @@
 
 ---
 
-## 📑 Table of Contents <a id="table-of-contents"></a>
+## Table of Contents <a id="table-of-contents"></a>
 
-- [🎯 Project Overview](#project-overview)
-- [✨ Key Features](#key-features)
-  - [1. 🛡️ Community Feed & Technical Writeups](#1-community-feed--technical-writeups)
-  - [2. 🗺️ Structured Learning Roadmaps](#2-structured-learning-roadmaps)
-  - [3. 🚩 CTF Matchmaking & Team Recruitment](#3-ctf-matchmaking--team-recruitment)
-  - [4. 🤖 CyberBot — AI Security Mentor](#4-cyberbot--ai-security-mentor)
-  - [5. 🔐 Authentication & Session Security](#5-authentication--session-security)
-  - [6. 👤 User Profile & Live Analytics](#6-user-profile--live-analytics)
-  - [7. 🌐 Multilingual & Adaptive UI](#7-multilingual--adaptive-ui)
-- [🏗️ Architecture & Technology Stack](#architecture--technology-stack)
-- [🗄️ Database Schema & Security Policies (RLS)](#database-schema--security-policies-rls)
-- [📁 Directory Structure](#directory-structure)
-- [🚀 Installation & Getting Started](#installation--getting-started)
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+  - [1. Community Feed & Technical Writeups](#1-community-feed--technical-writeups)
+  - [2. Structured Learning Roadmaps](#2-structured-learning-roadmaps)
+  - [3. CTF Matchmaking & Team Recruitment](#3-ctf-matchmaking--team-recruitment)
+  - [4. CyberBot — AI Security Mentor](#4-cyberbot--ai-security-mentor)
+  - [5. Authentication & Session Security](#5-authentication--session-security)
+  - [6. User Profile & Live Analytics](#6-user-profile--live-analytics)
+  - [7. Multilingual & Adaptive UI](#7-multilingual--adaptive-ui)
+- [Architecture & Technology Stack](#architecture--technology-stack)
+- [Database Schema & Security Policies (RLS)](#database-schema--security-policies-rls)
+- [Directory Structure](#directory-structure)
+- [Installation & Getting Started](#installation--getting-started)
   - [1. Prerequisites](#1-prerequisites)
   - [2. Clone & Dependency Installation](#2-clone--dependency-installation)
   - [3. Environment Variables (.env)](#3-environment-variables-env)
   - [4. Supabase Setup (Database & Storage)](#4-supabase-setup-database--storage)
   - [5. Running the Development Server](#5-running-the-development-server)
-- [🧪 Code Quality & Test Validation](#code-quality--test-validation)
-- [🔒 Security Practices & Data Privacy](#security-practices--data-privacy)
-- [🤝 Contributing](#contributing)
-- [📜 License](#license)
+- [Code Quality & Test Validation](#code-quality--test-validation)
+- [Security Practices & Data Privacy](#security-practices--data-privacy)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
-## 🎯 Project Overview <a id="project-overview"></a>
+## Project Overview <a id="project-overview"></a>
 
 **CyberHUB** is a high-performance cross-platform mobile application engineered specifically for students, cybersecurity researchers, and technical enthusiasts.
 
-In the rapidly evolving domain of information security, learners frequently face fragmented educational resources, isolation when attempting to assemble competitive *Capture The Flag* (CTF) tournament teams, and a lack of immediate, ethical defensive guidance. CyberHUB consolidates these vital needs into a unified, responsive, and secure mobile ecosystem:
+In the rapidly evolving domain of information security, learners frequently face fragmented educational resources, isolation when attempting to assemble competitive Capture The Flag (CTF) tournament teams, and a lack of immediate, ethical defensive guidance. CyberHUB consolidates these vital needs into a unified, responsive, and secure mobile ecosystem:
 
 1. **Curated Learning Roadmaps:** Practical hands-on paths spanning foundational to advanced security domains with integrated quizzes and lab scenarios.
 2. **Community Knowledge Sharing:** Collaborative technical writeups, penetration test case studies, and CVE analysis with rich markdown support.
@@ -76,16 +76,16 @@ In the rapidly evolving domain of information security, learners frequently face
 
 ---
 
-## ✨ Key Features <a id="key-features"></a>
+## Key Features <a id="key-features"></a>
 
-### 1. 🛡️ Community Feed & Technical Writeups <a id="1-community-feed--technical-writeups"></a>
+### 1. Community Feed & Technical Writeups <a id="1-community-feed--technical-writeups"></a>
 - **5 Specialization Categories:** Real-time filtering by security domains:
   - `WebSec`: Web application security (SQL Injection, XSS, CSRF, SSRF, IDOR, OAuth flaws).
   - `Forensics`: Digital forensics, memory analysis, network PCAP packet inspection, and steganography.
   - `Crypto`: Classical ciphers, modern cryptography, RSA vulnerabilities, and cryptographic hash analysis.
   - `OSINT`: Open-source intelligence, footprinting, reconnaissance, and investigative methodologies.
   - `NetworkSec`: Network protocols, Wi-Fi auditing, firewall configuration, and tunneling techniques.
-- **Rich Markdown Engine:** Tailored typography with syntax-highlighted code blocks using monospace font (*SpaceMono*), blockquotes, tables, and inline hyperlinks.
+- **Rich Markdown Engine:** Tailored typography with syntax-highlighted code blocks using monospace font (SpaceMono), blockquotes, tables, and inline hyperlinks.
 - **High-Capacity Media Uploads (up to 50 MB):** Direct upload of demonstrative images and technical walkthrough videos backed by Supabase Storage.
 - **Full Social Engagement Suite:**
   - **Like & Upvote Counter:** Instant haptic feedback with server-synchronized like tallies.
@@ -94,44 +94,44 @@ In the rapidly evolving domain of information security, learners frequently face
   - **Native Sharing & Copy Link:** Share writeups natively via system dialogs or copy URLs directly to the clipboard.
   - **Safe Author Post Management:** Authors can safely delete their own publications with a confirmation alert modal.
 
-### 2. 🗺️ Structured Learning Roadmaps <a id="2-structured-learning-roadmaps"></a>
+### 2. Structured Learning Roadmaps <a id="2-structured-learning-roadmaps"></a>
 - **4 Specialization Tracks:**
-  - *Web Application Security Fundamentals & Advanced Exploits*
-  - *Digital Forensics & Incident Response (DFIR)*
-  - *Applied Cryptography & Cryptanalysis*
-  - *Network Defense & Penetration Testing*
+  - Web Application Security Fundamentals & Advanced Exploits
+  - Digital Forensics & Incident Response (DFIR)
+  - Applied Cryptography & Cryptanalysis
+  - Network Defense & Penetration Testing
 - **Accredited Curricula:**
   - **Learning Objectives:** Explicit skill outcomes defined for every module.
   - **Hands-on Lab Environments:** Guided setups using containerized environments (Docker) and sandboxed virtual machines.
   - **Technical Industry Standards:** Rooted in recognized frameworks such as OWASP Top 10, NIST Special Publications (SP 800), and ISO/IEC 27001.
-  - **Real-World CVE Case Studies:** In-depth breakdown of historical vulnerabilities (e.g., *Log4Shell CVE-2021-44228*, *Heartbleed*, *EternalBlue MS17-010*).
+  - **Real-World CVE Case Studies:** In-depth breakdown of historical vulnerabilities (e.g., Log4Shell CVE-2021-44228, Heartbleed, EternalBlue MS17-010).
 - **Interactive Knowledge Quizzes:** Comprehensive multiple-choice quizzes evaluating comprehension with automated grading and explanations.
 - **Practical Task Checklist:** Interactive checklist enabling learners to track individual lab milestone completions.
 - **Offline-First Synchronization:** Progress records persist locally in `AsyncStorage` and automatically synchronize with Supabase (`user_roadmap_progress`) once network connectivity is re-established.
 
-### 3. 🚩 CTF Matchmaking & Team Recruitment <a id="3-ctf-matchmaking--team-recruitment"></a>
-- **Smart Team Directory:** Search and filter active recruitment posts by tournament targets (*Gemastik*, *CTFTime*, *Cyber Jawara*), team goals, and open skill roles.
+### 3. CTF Matchmaking & Team Recruitment <a id="3-ctf-matchmaking--team-recruitment"></a>
+- **Smart Team Directory:** Search and filter active recruitment posts by tournament targets (Gemastik, CTFTime, Cyber Jawara), team goals, and open skill roles.
 - **Standardized CTF Roles:**
-  - `Web Exploitation`
-  - `Binary Exploitation (Pwn)`
-  - `Reverse Engineering (Rev)`
-  - `Digital Forensics`
-  - `Cryptography`
-  - `Miscellaneous / OSINT`
+  - Web Exploitation
+  - Binary Exploitation (Pwn)
+  - Reverse Engineering (Rev)
+  - Digital Forensics
+  - Cryptography
+  - Miscellaneous / OSINT
 - **Auto-Protocol Contact Normalization:** Automatically standardizes recruitment contact links:
   - Phone numbers are transformed into direct `https://wa.me/...` WhatsApp links.
   - Telegram handles are converted into `https://t.me/...` URLs.
   - Discord server invites (`discord.gg/...`) are validated and cleaned.
 - **Team Leadership Controls:** Team captains maintain complete authority to update vacancy criteria or close listings when slots are filled.
 
-### 4. 🤖 CyberBot — AI Security Mentor <a id="4-cyberbot--ai-security-mentor"></a>
+### 4. CyberBot — AI Security Mentor <a id="4-cyberbot--ai-security-mentor"></a>
 - **Google Gemini LLM Integration:** Executed serverlessly in the Deno runtime via Supabase Edge Functions for minimal latency and maximum scalability.
 - **Defensive & Ethical Guardrails:**
   - Instructs on vulnerability remediation, secure coding practices, and defensive configuration.
   - Strictly adheres to ethical AI boundaries by declining unauthorized weaponization or black-hat exploit development.
 - **Cloud-Persisted Conversations:** Chat sessions are systematically organized and stored in PostgreSQL (`chat_conversations` and `chat_messages`), enabling seamless continuation across logins.
 
-### 5. 🔐 Authentication & Session Security <a id="5-authentication--session-security"></a>
+### 5. Authentication & Session Security <a id="5-authentication--session-security"></a>
 - **Multiple Sign-In Pathways:**
   - Secure Email and encrypted password credentials.
   - 6-digit email OTP verification flow.
@@ -142,7 +142,7 @@ In the rapidly evolving domain of information security, learners frequently face
   - Graceful fallback for Web platforms using `AsyncStorage`.
 - **Automated Profile Provisioning:** PostgreSQL database trigger `on_auth_user_created` automatically generates user profile records upon account creation.
 
-### 6. 👤 User Profile & Live Analytics <a id="6-user-profile--live-analytics"></a>
+### 6. User Profile & Live Analytics <a id="6-user-profile--live-analytics"></a>
 - **Real-Time Achievement Metrics:**
   - Total count of authored community writeups.
   - Cumulative upvotes and appreciation received from readers.
@@ -151,75 +151,76 @@ In the rapidly evolving domain of information security, learners frequently face
   - Primary security specialization designation.
   - Profile avatar and social contact links.
 
-### 7. 🌐 Multilingual & Adaptive UI <a id="7-multilingual--adaptive-ui"></a>
+### 7. Multilingual & Adaptive UI <a id="7-multilingual--adaptive-ui"></a>
 - **Full Internationalization (3 Languages):**
-  - 🇮🇩 Indonesian (`id`)
-  - 🇺🇸 English (`en`)
-  - 🇨🇳 Chinese / 简体中文 (`zh`)
+  - Indonesian (`id`)
+  - English (`en`)
+  - Chinese / Mandarin (`zh`)
   - Instant language switching across all menus, educational content, and system dialogues without application reload.
 - **Dark & Light Cyber Themes:**
-  - *Dark Cyber Aesthetic*: Deep dark `#0B0F17` palette with high-contrast `#00F0FF` cyan and `#00FF9D` neon accents.
-  - *Light Clean Mode*: Crisp contrast conforming to WCAG accessibility guidelines.
+  - Dark Cyber Aesthetic: Deep dark `#0B0F17` palette with high-contrast `#00F0FF` cyan and `#00FF9D` neon accents.
+  - Light Clean Mode: Crisp contrast conforming to WCAG accessibility guidelines.
 - **Animated Mascot (`CyberMascot`):**
   - Contextual animated mascot providing friendly feedback during loading states, empty query results, and 404 route errors.
 
 ---
 
-## 🏗️ Architecture & Technology Stack <a id="architecture--technology-stack"></a>
+## Architecture & Technology Stack <a id="architecture--technology-stack"></a>
 
 CyberHUB leverages a modern, decoupled architecture designed for high availability, security, and smooth user interactions:
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                       CyberHUB Client (Mobile App)                       │
-├─────────────────────────────────────────────────────────────────────────┤
-│  Frontend Framework : Expo SDK 58 (React Native 0.88.1, React 19)       │
-│  Routing & Layout   : Expo Router v58 (File-based Routing & Deep Links) │
-│  UI & Animations    : React Native Reanimated & Safe Area Context       │
-│  Typography & Icons : SpaceMono Font & Vector Icons (Feather/Ionicons)  │
-│  Internationalization: i18next & react-i18next (ID, EN, ZH)            │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-          ┌──────────────────────────┴──────────────────────────┐
-          ▼                                                     ▼
-┌───────────────────────────────────┐ ┌───────────────────────────────────┐
-│        Client Data Layer          │ │       Networking & Realtime       │
-├───────────────────────────────────┤ ├───────────────────────────────────┤
-│ • LargeSecureStoreAdapter (PKCE)  │ │ • Supabase JS Client v2           │
-│ • Local Storage: AsyncStorage     │ │ • Web Polyfills & Safe URL Parser │
-│ • State: Auth, Theme, Progress    │ │ • Expo Image Picker & Linking     │
-└───────────────────────────────────┘ └───────────────────────────────────┘
-                                     │
-                                     ▼ HTTPS / WSS
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     Backend & Cloud Services (Supabase)                 │
-├─────────────────────────────────────────────────────────────────────────┤
-│  Authentication : Supabase Auth (Email OTP, Password, Google OAuth)     │
-│  PostgreSQL DB  : Managed DB with Row-Level Security (RLS)              │
-│  Object Storage : Bucket 'community-media' (Max 50 MB, Photos/Videos)   │
-│  Serverless Edge: Deno Function (`chatbot`) + Google Gemini AI          │
-└─────────────────────────────────────────────────────────────────────────┘
++-------------------------------------------------------------------------+
+|                       CyberHUB Client (Mobile App)                      |
++-------------------------------------------------------------------------+
+|  Frontend Framework : Expo SDK 58 (React Native 0.88.1, React 19)       |
+|  Routing & Layout   : Expo Router v58 (File-based Routing & Deep Links) |
+|  UI & Animations    : React Native Reanimated & Safe Area Context       |
+|  Typography & Icons : SpaceMono Font & Vector Icons (Feather/Ionicons)  |
+|  Internationalization: i18next & react-i18next (ID, EN, ZH)            |
++------------------------------------+------------------------------------+
+                                     |
+          +--------------------------+--------------------------+
+          |                                                     |
+          v                                                     v
++-----------------------------------+ +-----------------------------------+
+|        Client Data Layer          | |       Networking & Realtime       |
++-----------------------------------+ +-----------------------------------+
+| - LargeSecureStoreAdapter (PKCE)  | | - Supabase JS Client v2           |
+| - Local Storage: AsyncStorage     | | - Web Polyfills & Safe URL Parser |
+| - State: Auth, Theme, Progress    | | - Expo Image Picker & Linking     |
++-----------------------------------+ +-----------------------------------+
+                                     |
+                                     v HTTPS / WSS
++-------------------------------------------------------------------------+
+|                     Backend & Cloud Services (Supabase)                 |
++-------------------------------------------------------------------------+
+|  Authentication : Supabase Auth (Email OTP, Password, Google OAuth)     |
+|  PostgreSQL DB  : Managed DB with Row-Level Security (RLS)              |
+|  Object Storage : Bucket 'community-media' (Max 50 MB, Photos/Videos)   |
+|  Serverless Edge: Deno Function ('chatbot') + Google Gemini AI          |
++-------------------------------------------------------------------------+
 ```
 
 ---
 
-## 🗄️ Database Schema & Security Policies (RLS) <a id="database-schema--security-policies-rls"></a>
+## Database Schema & Security Policies (RLS) <a id="database-schema--security-policies-rls"></a>
 
-The database is powered by **PostgreSQL** with strict **Row-Level Security (RLS)** applied to every table to ensure granular authorization:
+The database is powered by PostgreSQL with strict Row-Level Security (RLS) applied to every table to ensure granular authorization:
 
 | Table / Object Name | Description | Row-Level Security (RLS) Policies |
 | :--- | :--- | :--- |
-| **`public.profiles`** | User credentials, username, avatar reference, and chosen specializations. | • `SELECT`: Public (author profiles).<br>• `INSERT/UPDATE`: Account owner only (`auth.uid() = id`). |
-| **`public.posts`** | Community writeups, Markdown content, topic categories, tags, and media. | • `SELECT`: Public.<br>• `INSERT/UPDATE/DELETE`: Writeup author only (`auth.uid() = user_id`). |
-| **`public.ctf_teams`** | CTF team listings, required skill roles, target tournaments, and contacts. | • `SELECT`: Public.<br>• `INSERT`: Authenticated users.<br>• `UPDATE/DELETE`: Team leader only (`auth.uid() = leader_id`). |
-| **`public.user_roadmap_progress`**| Module completion logs, quiz scores, and certificate progress. | • `SELECT/INSERT/UPDATE/DELETE`: Strictly isolated to progress owner (`auth.uid() = user_id`). |
-| **`public.chat_conversations`** | User chat conversation sessions with CyberBot AI. | • `ALL`: Strictly isolated to conversation owner (`auth.uid() = user_id`). |
-| **`public.chat_messages`** | Individual user prompts and AI responses within a conversation. | • `ALL`: Strictly isolated to message owner (`auth.uid() = user_id`). |
-| **`storage.buckets: community-media`** | Object storage for image and video attachments (up to 50 MB). | • `SELECT`: Public access.<br>• `INSERT/UPDATE/DELETE`: Restricted to user's assigned folder prefix (`(storage.foldername(name))[1] = auth.uid()`). |
+| **`public.profiles`** | User credentials, username, avatar reference, and chosen specializations. | - `SELECT`: Public (author profiles).<br>- `INSERT/UPDATE`: Account owner only (`auth.uid() = id`). |
+| **`public.posts`** | Community writeups, Markdown content, topic categories, tags, and media. | - `SELECT`: Public.<br>- `INSERT/UPDATE/DELETE`: Writeup author only (`auth.uid() = user_id`). |
+| **`public.ctf_teams`** | CTF team listings, required skill roles, target tournaments, and contacts. | - `SELECT`: Public.<br>- `INSERT`: Authenticated users.<br>- `UPDATE/DELETE`: Team leader only (`auth.uid() = leader_id`). |
+| **`public.user_roadmap_progress`**| Module completion logs, quiz scores, and certificate progress. | - `SELECT/INSERT/UPDATE/DELETE`: Strictly isolated to progress owner (`auth.uid() = user_id`). |
+| **`public.chat_conversations`** | User chat conversation sessions with CyberBot AI. | - `ALL`: Strictly isolated to conversation owner (`auth.uid() = user_id`). |
+| **`public.chat_messages`** | Individual user prompts and AI responses within a conversation. | - `ALL`: Strictly isolated to message owner (`auth.uid() = user_id`). |
+| **`storage.buckets: community-media`** | Object storage for image and video attachments (up to 50 MB). | - `SELECT`: Public access.<br>- `INSERT/UPDATE/DELETE`: Restricted to user's assigned folder prefix (`(storage.foldername(name))[1] = auth.uid()`). |
 
 ---
 
-## 📁 Directory Structure <a id="directory-structure"></a>
+## Directory Structure <a id="directory-structure"></a>
 
 ```plaintext
 cyberhub/
@@ -289,7 +290,7 @@ cyberhub/
 
 ---
 
-## 🚀 Installation & Getting Started <a id="installation--getting-started"></a>
+## Installation & Getting Started <a id="installation--getting-started"></a>
 
 ### 1. Prerequisites <a id="1-prerequisites"></a>
 Ensure your environment meets the following specifications:
@@ -310,7 +311,7 @@ cd cyberhub
 npm install
 ```
 
-### 3. Environment Variables (`.env`) <a id="3-environment-variables-env"></a>
+### 3. Environment Variables (.env) <a id="3-environment-variables-env"></a>
 Create a `.env` file in the root `cyberhub/` directory based on `.env.example`:
 
 ```env
@@ -328,11 +329,11 @@ EXPO_PUBLIC_WEB_APP_URL=https://cyberhub.expo.app
 ```
 
 > [!NOTE]
-> Add `cyberhub://auth/callback` and `<web-app-url>/auth/callback` to the **Redirect URLs** whitelist under *Supabase Authentication -> URL Configuration*.
+> Add `cyberhub://auth/callback` and `<web-app-url>/auth/callback` to the Redirect URLs whitelist under Supabase Authentication -> URL Configuration.
 
 ### 4. Supabase Setup (Database & Storage) <a id="4-supabase-setup-database--storage"></a>
 To link to your own Supabase cloud or local project:
-1. Open the **SQL Editor** on your Supabase dashboard.
+1. Open the SQL Editor on your Supabase dashboard.
 2. Execute the migration scripts located in `supabase/migrations/` sequentially from `20261101000000_profiles_auth_trigger.sql` to `20261119100000_community_media.sql`.
 3. Verify that the storage bucket `community-media` is marked public with a 50 MB (52,428,800 bytes) file limit.
 4. Deploy the Edge Function in `supabase/functions/chatbot/` and configure your `GEMINI_API_KEY` secret.
@@ -346,14 +347,14 @@ npx expo start
 ```
 
 When the Metro CLI appears:
-- Scan the printed QR code using the **Expo Go** application on your physical device.
-- Press **`a`** to launch on an **Android Emulator**.
-- Press **`i`** to launch on an **iOS Simulator**.
-- Press **`w`** to open in a desktop **Web Browser**.
+- Scan the printed QR code using the Expo Go application on your physical device.
+- Press `a` to launch on an Android Emulator.
+- Press `i` to launch on an iOS Simulator.
+- Press `w` to open in a desktop Web Browser.
 
 ---
 
-## 🧪 Code Quality & Test Validation <a id="code-quality--test-validation"></a>
+## Code Quality & Test Validation <a id="code-quality--test-validation"></a>
 
 CyberHUB enforces rigorous code verification pipelines:
 
@@ -378,9 +379,9 @@ npx expo-doctor
 
 ---
 
-## 🔒 Security Practices & Data Privacy <a id="security-practices--data-privacy"></a>
+## Security Practices & Data Privacy <a id="security-practices--data-privacy"></a>
 
-CyberHUB adheres strictly to *Defense in Depth* and security-first engineering:
+CyberHUB adheres strictly to Defense in Depth and security-first engineering:
 1. **Engine-Level Row-Level Security:** Every query and mutation is evaluated against owner-scoped policies directly within PostgreSQL.
 2. **PKCE Authentication Flow:** Eliminates risks associated with authorization code interception in mobile deep link schemes.
 3. **Hardware-Backed Encryption:** Tokens are stored within platform-native secure hardware elements (`expo-secure-store`).
@@ -389,7 +390,7 @@ CyberHUB adheres strictly to *Defense in Depth* and security-first engineering:
 
 ---
 
-## 🤝 Contributing <a id="contributing"></a>
+## Contributing <a id="contributing"></a>
 
 Contributions to CyberHUB are warmly welcomed:
 1. Fork the repository.
@@ -401,7 +402,7 @@ Contributions to CyberHUB are warmly welcomed:
 
 ---
 
-## 📜 License <a id="license"></a>
+## License <a id="license"></a>
 
 This project is licensed under the terms of the **MIT License**. You are free to copy, modify, merge, publish, and distribute this software for educational, research, and non-commercial purposes, provided that the original copyright notice is retained.
 
