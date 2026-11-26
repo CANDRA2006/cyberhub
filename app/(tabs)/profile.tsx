@@ -51,7 +51,7 @@ export default function ProfileScreen() {
   const { language } = useContext(ThemeContext);
   const isDark = theme === 'dark';
   const colors = isDark ? COLORS : LIGHT_COLORS;
-  const t = (key: string) => translate(language, key);
+  const t = useCallback((key: string) => translate(language, key), [language]);
   const joinedYear = user?.created_at ? new Date(user.created_at).getFullYear() : null;
   const learningProgress = Math.round(
     (ALL_LEARNING_MODULES.filter(({ focusId, item }) => completedByItemId[getLearningItemId(focusId, item.id)]).length /
@@ -86,19 +86,20 @@ export default function ProfileScreen() {
       const totalLikes = postsData?.reduce((sum: number, post: { likes_count?: number }) => sum + (post.likes_count || 0), 0) ?? 0;
       const username = profileData?.username || getDisplayName(user);
       const initials = username.slice(0, 2).toUpperCase();
-      const specializations: string[] = Array.isArray(profileData?.specialization)
-        ? (profileData.specialization as string[]).map(String)
-        : [];
+      const rawSpec = profileData?.specialization ?? user?.user_metadata?.specialization ?? ['WebSec'];
+      const specializations: string[] = Array.isArray(rawSpec)
+        ? (rawSpec as string[]).map(String)
+        : [String(rawSpec)];
 
       setProfile({
         name: username,
         username: `@${username.toLowerCase()}`,
-        bio: DUMMY_PROFILE.bio,
+        bio: t('bio'),
         avatarInitials: initials,
         totalWriteups: writeupCount ?? 0,
         totalLikes: totalLikes,
         learningProgress: 0,
-        specializations,
+        specializations: specializations.length > 0 ? specializations : ['WebSec'],
       });
     } catch (err) {
       console.warn('Error loading profile info:', err);
@@ -107,7 +108,7 @@ export default function ProfileScreen() {
     } finally {
       setRefreshing(false);
     }
-  }, [user]);
+  }, [user, t]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadProfileData());
@@ -258,6 +259,7 @@ export default function ProfileScreen() {
 
           {/* Other Navigation Items */}
           {[
+            { title: t('savedItems'), subtitle: t('savedDetail'), icon: 'bookmark' as const, route: '/(tabs)' },
             { title: t('myWriteups'), subtitle: t('myWriteupsDetail'), icon: 'file-text' as const, route: '/(tabs)' },
             { title: t('settings'), subtitle: t('settingsDescription'), icon: 'sliders' as const, route: '/settings' },
           ].map((item) => (

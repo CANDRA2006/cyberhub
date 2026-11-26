@@ -137,6 +137,9 @@ export const resources = {
       error_title: 'Terjadi Kesalahan',
       error_message: 'Layanan belum merespons. Coba lagi sebentar.',
       mascot_sleeping_hint: 'CyberBot tertidur karena server belum terjangkau',
+      pageNotFound: 'Halaman Tidak Ditemukan',
+      pageNotFoundSub: 'Endpoint atau rute yang kamu tuju tidak tersedia atau telah dipindahkan.',
+      backToHome: 'Kembali ke Beranda',
     },
   },
   en: {
@@ -272,6 +275,9 @@ export const resources = {
       error_title: 'Something Went Wrong',
       error_message: 'The service did not respond. Please try again shortly.',
       mascot_sleeping_hint: 'CyberBot is asleep because the server is unreachable',
+      pageNotFound: 'Page Not Found',
+      pageNotFoundSub: 'The route or screen you are looking for does not exist.',
+      backToHome: 'Back to Home',
     },
   },
   zh: {
@@ -407,6 +413,9 @@ export const resources = {
       error_title: '出现错误',
       error_message: '服务暂未响应，请稍后重试。',
       mascot_sleeping_hint: '因无法连接服务器，CyberBot 已进入休眠',
+      pageNotFound: '页面未找到',
+      pageNotFoundSub: '您请求的页面不存在或已被移除。',
+      backToHome: '返回首页',
     },
   },
 } as const;

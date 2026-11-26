@@ -162,9 +162,7 @@ export function LearningProgressProvider({ children }: { children: ReactNode }) 
   }, [userId]);
 
   useEffect(() => {
-    setCompletedByItemId({});
-    setIsLoading(true);
-    void refresh();
+    void Promise.resolve().then(() => refresh());
     return () => { loadVersion.current += 1; };
   }, [refresh]);
 

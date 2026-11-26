@@ -23,8 +23,11 @@ import EmptyState from '@/components/EmptyState';
 import MicroPressable from '@/components/MicroPressable';
 import CommunityMedia from '@/components/CommunityMedia';
 import { HOME_DEMO_POSTS } from '@/constants/dummyData';
+import { formatDisplayDate } from '@/lib/dateUtils';
+import { getLikedPostIds, toggleLikePost } from '@/lib/likes';
+import { getBookmarkedPostIds, toggleBookmarkPostId } from '@/lib/bookmarks';
 
-const CATEGORIES = ['All', 'WebSec', 'Forensics', 'Crypto', 'OSINT', 'NetworkSec'];
+const CATEGORIES = ['All', 'Saved', 'WebSec', 'Forensics', 'Crypto', 'OSINT', 'NetworkSec'];
 type Profile = { username: string | null } | null;
 type Post = {
   id: string;
@@ -36,6 +39,7 @@ type Post = {
   profiles: Profile;
   media_path?: string | null;
   media_type?: 'image' | 'video' | null;
+  likes_count?: number;
   isDemo?: boolean;
 };
 
@@ -43,6 +47,8 @@ export default function HomeScreen() {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
+  const [likedIds, setLikedIds] = useState<string[]>([]);
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [errorObj, setErrorObj] = useState<unknown | null>(null);
@@ -52,6 +58,16 @@ export default function HomeScreen() {
   const colors = isDark ? COLORS : LIGHT_COLORS;
   const insets = useSafeAreaInsets();
   const t = useCallback((key: string) => translate(language, key), [language]);
+
+  const loadInteractions = useCallback(async () => {
+    try {
+      const [lIds, bIds] = await Promise.all([getLikedPostIds(), getBookmarkedPostIds()]);
+      setLikedIds(lIds);
+      setBookmarkedIds(bIds);
+    } catch {
+      /* Fallback gracefully */
+    }
+  }, []);
 
   const loadPosts = useCallback(async (refresh = false) => {
     const requestId = ++requestSequence.current;
@@ -64,9 +80,13 @@ export default function HomeScreen() {
       .select('*, profiles(username)')
       .order('created_at', { ascending: false });
 
-    if (category !== 'All') query = query.eq('category', category);
+    if (category !== 'All' && category !== 'Saved') {
+      query = query.eq('category', category);
+    }
+
     try {
-      const { data, error: queryError } = await query;
+      const [postRes] = await Promise.all([query, loadInteractions()]);
+      const { data, error: queryError } = postRes;
       if (requestId !== requestSequence.current) return;
       if (queryError) {
         console.warn('Unable to load writeups:', queryError.message);
@@ -87,23 +107,53 @@ export default function HomeScreen() {
         setRefreshing(false);
       }
     }
-  }, [category]);
+  }, [category, loadInteractions]);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadPosts());
   }, [loadPosts]);
 
+  const handleToggleLike = async (post: Post) => {
+    const currentCount = post.likes_count ?? 0;
+    const { isLiked, newCount } = await toggleLikePost(post.id, currentCount);
+    setLikedIds((prev) => (isLiked ? [...prev, post.id] : prev.filter((id) => id !== post.id)));
+    setPosts((prev) =>
+      prev.map((p) => (p.id === post.id ? { ...p, likes_count: newCount } : p))
+    );
+  };
+
+  const handleToggleBookmark = async (post: Post) => {
+    const { allIds } = await toggleBookmarkPostId(post.id);
+    setBookmarkedIds(allIds);
+  };
+
   const normalizedSearch = search.trim().toLowerCase();
-  const filteredPosts = posts.filter((post) =>
-    (category === 'All' || post.category === category)
-    && `${post.title} ${post.profiles?.username ?? ''} ${post.content_markdown}`
-      .toLowerCase()
-      .includes(normalizedSearch),
-  );
-  const demoPosts = HOME_DEMO_POSTS.filter((post) =>
-    (category === 'All' || post.category === category)
-    && `${post.title} ${post.profiles.username} ${post.content_markdown}`.toLowerCase().includes(normalizedSearch),
-  );
+  const filteredPosts = posts.filter((post) => {
+    const isCategoryMatch =
+      category === 'All'
+        ? true
+        : category === 'Saved'
+          ? bookmarkedIds.includes(post.id)
+          : post.category === category;
+    const content = post.content_markdown || '';
+    const username = post.profiles?.username ?? '';
+    const title = post.title || '';
+    return isCategoryMatch && `${title} ${username} ${content}`.toLowerCase().includes(normalizedSearch);
+  });
+
+  const demoPosts = HOME_DEMO_POSTS.filter((post) => {
+    const isCategoryMatch =
+      category === 'All'
+        ? true
+        : category === 'Saved'
+          ? bookmarkedIds.includes(post.id)
+          : post.category === category;
+    const content = post.content_markdown || '';
+    const username = post.profiles?.username ?? '';
+    const title = post.title || '';
+    return isCategoryMatch && `${title} ${username} ${content}`.toLowerCase().includes(normalizedSearch);
+  });
+
   const visiblePosts: Post[] = posts.length > 0 ? filteredPosts : demoPosts;
 
   return (
@@ -150,6 +200,7 @@ export default function HomeScreen() {
           >
             {CATEGORIES.map((item) => {
               const isSelected = category === item;
+              const label = item === 'All' ? t('all') : item === 'Saved' ? t('filterBookmarks') : item;
               return (
                 <MicroPressable
                   key={item}
@@ -170,7 +221,7 @@ export default function HomeScreen() {
                       isSelected && styles.activeText,
                     ]}
                   >
-                    {item === 'All' ? t('all') : item}
+                    {label}
                   </Text>
                 </MicroPressable>
               );
@@ -242,77 +293,115 @@ export default function HomeScreen() {
                 colors={[COLORS.cyan]}
               />
             }
-            renderItem={({ item, index }) => (
-              <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(260)}>
-                <MicroPressable
-                  haptic
-                  hapticType="light"
-                  scaleDownTo={0.985}
-                  onPress={() => { if (!item.isDemo) router.push(`/writeup/${item.id}` as Href); }}
-                  style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-                  hoverStyle={Platform.OS === 'web' ? {
-                    borderColor: COLORS.cyan,
-                    transform: [{ translateY: -2 }],
-                    boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.5)' : '0 6px 20px rgba(0,0,0,0.06)',
-                  } as any : undefined}
-                  accessibilityRole={item.isDemo ? undefined : 'button'}
-                >
-                  <View style={styles.cardHeader}>
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>
-                        {(item.profiles?.username ?? 'C').slice(0, 1).toUpperCase()}
-                      </Text>
-                    </View>
-                    <View style={styles.author}>
-                      <Text style={[styles.username, { color: colors.textPrimary }]}>
-                        {item.profiles?.username ?? t('authorDefault')}
-                      </Text>
-                      <Text style={[styles.date, { color: colors.textMuted }]}>
-                        {new Date(item.created_at).toLocaleDateString()}
-                      </Text>
-                    </View>
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{item.category}</Text>
-                    </View>
-                  </View>
+            renderItem={({ item, index }) => {
+              const isPostLiked = likedIds.includes(item.id);
+              const isPostBookmarked = bookmarkedIds.includes(item.id);
 
-                  {item.isDemo && (
-                    <View style={styles.demoLabel}>
-                      <Feather name="star" size={11} color={COLORS.cyan} />
-                      <Text style={styles.demoLabelText}>{t('homeDemoLabel')}</Text>
+              return (
+                <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(260)}>
+                  <MicroPressable
+                    haptic
+                    hapticType="light"
+                    scaleDownTo={0.985}
+                    onPress={() => { if (!item.isDemo) router.push(`/writeup/${item.id}` as Href); }}
+                    style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                    hoverStyle={Platform.OS === 'web' ? {
+                      borderColor: COLORS.cyan,
+                      transform: [{ translateY: -2 }],
+                      boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.5)' : '0 6px 20px rgba(0,0,0,0.06)',
+                    } as any : undefined}
+                    accessibilityRole={item.isDemo ? undefined : 'button'}
+                  >
+                    <View style={styles.cardHeader}>
+                      <View style={styles.avatar}>
+                        <Text style={styles.avatarText}>
+                          {(item.profiles?.username ?? 'C').slice(0, 1).toUpperCase()}
+                        </Text>
+                      </View>
+                      <View style={styles.author}>
+                        <Text style={[styles.username, { color: colors.textPrimary }]}>
+                          {item.profiles?.username ?? t('authorDefault')}
+                        </Text>
+                        <Text style={[styles.date, { color: colors.textMuted }]}>
+                          {formatDisplayDate(item.created_at, language)}
+                        </Text>
+                      </View>
+                      <View style={styles.badge}>
+                        <Text style={styles.badgeText}>{item.category}</Text>
+                      </View>
                     </View>
-                  )}
 
-                  <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
-                    {item.title}
-                  </Text>
-                  <Text style={[styles.excerpt, { color: colors.textSecondary }]} numberOfLines={3}>
-                    {item.content_markdown}
-                  </Text>
+                    {item.isDemo && (
+                      <View style={styles.demoLabel}>
+                        <Feather name="star" size={11} color={COLORS.cyan} />
+                        <Text style={styles.demoLabelText}>{t('homeDemoLabel')}</Text>
+                      </View>
+                    )}
 
-                  <CommunityMedia
-                    path={item.media_path}
-                    type={item.media_type}
-                    label={item.media_type === 'video' ? t('openVideo') : t('addPhotoVideo')}
-                    videoHint={t('videoAttachmentHint')}
-                    backgroundColor={colors.background}
-                    borderColor={colors.cardBorder}
-                    textColor={colors.textPrimary}
-                    mutedColor={colors.textMuted}
-                  />
-
-                  <View style={styles.cardFooter}>
-                    <Text style={styles.readMore}>
-                      {item.isDemo ? t('homeDemoSample') : t('readWriteup')}
-                      {!item.isDemo && <Feather name="arrow-right" size={13} color="#58A6FF" />}
+                    <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
+                      {item.title}
                     </Text>
-                  </View>
-                </MicroPressable>
-              </Animated.View>
-            )}
+                    <Text style={[styles.excerpt, { color: colors.textSecondary }]} numberOfLines={3}>
+                      {item.content_markdown || ''}
+                    </Text>
+
+                    <CommunityMedia
+                      path={item.media_path}
+                      type={item.media_type}
+                      label={item.media_type === 'video' ? t('openVideo') : t('addPhotoVideo')}
+                      videoHint={t('videoAttachmentHint')}
+                      backgroundColor={colors.background}
+                      borderColor={colors.cardBorder}
+                      textColor={colors.textPrimary}
+                      mutedColor={colors.textMuted}
+                    />
+
+                    <View style={styles.cardFooter}>
+                      <Text style={styles.readMore}>
+                        {item.isDemo ? t('homeDemoSample') : t('readWriteup')}
+                        {!item.isDemo && <Feather name="arrow-right" size={13} color="#58A6FF" />}
+                      </Text>
+
+                      <View style={styles.cardActions}>
+                        <MicroPressable
+                          haptic
+                          hapticType="selection"
+                          onPress={() => void handleToggleLike(item)}
+                          style={styles.cardActionBtn}
+                          accessibilityLabel={isPostLiked ? t('unlikePost') : t('likePost')}
+                        >
+                          <Ionicons
+                            name={isPostLiked ? 'heart' : 'heart-outline'}
+                            size={16}
+                            color={isPostLiked ? COLORS.danger : colors.textMuted}
+                          />
+                          <Text style={[styles.cardActionText, { color: isPostLiked ? COLORS.danger : colors.textMuted }]}>
+                            {item.likes_count ?? 0}
+                          </Text>
+                        </MicroPressable>
+
+                        <MicroPressable
+                          haptic
+                          hapticType="selection"
+                          onPress={() => void handleToggleBookmark(item)}
+                          style={styles.cardActionBtn}
+                          accessibilityLabel={isPostBookmarked ? t('bookmarkRemoved') : t('bookmark')}
+                        >
+                          <Ionicons
+                            name={isPostBookmarked ? 'bookmark' : 'bookmark-outline'}
+                            size={16}
+                            color={isPostBookmarked ? COLORS.cyan : colors.textMuted}
+                          />
+                        </MicroPressable>
+                      </View>
+                    </View>
+                  </MicroPressable>
+                </Animated.View>
+              );
+            }}
             ListEmptyComponent={
               normalizedSearch || category !== 'All' ? (
-                <EmptyState icon="search" title={t('noResults')} />
+                <EmptyState icon="search" title={category === 'Saved' ? t('noBookmarks') : t('noResults')} />
               ) : (
                 <EmptyState
                   icon="file-text"
@@ -559,12 +648,30 @@ const styles = StyleSheet.create({
   cardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 12,
   },
   readMore: {
     color: '#58A6FF',
     fontSize: 12,
     fontWeight: '600',
+  },
+  cardActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  cardActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 6,
+  },
+  cardActionText: {
+    fontSize: 12,
+    fontWeight: '700',
+    fontFamily: 'SpaceMono',
   },
   centerContainer: {
     flexGrow: 1,

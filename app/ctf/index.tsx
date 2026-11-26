@@ -18,6 +18,7 @@ import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { ThemeContext } from '../_layout';
 import { translate } from '@/constants/translations';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
 import type { CtfTeam } from '@/constants/dummyData';
 import EmptyState from '@/components/EmptyState';
 import { SkeletonList } from '@/components/SkeletonLoader';
@@ -37,6 +38,7 @@ export default function CtfListScreen() {
   const { isDark, language } = useContext(ThemeContext);
   const colors = isDark ? COLORS : LIGHT_COLORS;
   const t = (key: string) => translate(language, key);
+  const { user } = useAuth();
 
   const [teams, setTeams] = useState<CtfTeam[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,9 +76,14 @@ export default function CtfListScreen() {
   const openContact = async (url: string) => {
     if (!url) return;
     try {
-      const candidate = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      let candidate = url.trim();
+      if (!/^https?:\/\//i.test(candidate)) {
+        candidate = `https://${candidate}`;
+      }
       const parsedUrl = new URL(candidate);
-      if (!['http:', 'https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname) throw new Error('Unsupported contact URL');
+      if (!['http:', 'https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname) {
+        throw new Error('Unsupported contact URL');
+      }
       await Linking.openURL(parsedUrl.toString());
     } catch (error) {
       console.warn('Unable to open CTF contact link:', error);
@@ -84,12 +91,43 @@ export default function CtfListScreen() {
     }
   };
 
+  const handleDeleteTeam = (team: CtfTeam) => {
+    if (!user || user.id !== team.leader_id) return;
+
+    Alert.alert(
+      t('deleteCtfConfirm'),
+      t('deleteCtfMsg'),
+      [
+        { text: t('cancelText'), style: 'cancel' },
+        {
+          text: t('deleteCtfTeam'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const { error } = await supabase
+                .from('ctf_teams')
+                .delete()
+                .eq('id', team.id)
+                .eq('leader_id', user.id);
+              if (error) throw error;
+              setTeams((prev) => prev.filter((item) => item.id !== team.id));
+              Alert.alert(t('ctfSuccessTitle'), t('ctfDeleted'));
+            } catch (err) {
+              console.warn('Unable to delete team:', err);
+              Alert.alert(t('errorTitle'), t('errorMessage'));
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const normalizedSearch = search.trim().toLowerCase();
-  const filteredTeams = teams.filter((team) =>
-    `${team.team_name} ${team.target_ctf} ${team.description} ${(team.required_roles || []).join(' ')}`
-      .toLowerCase()
-      .includes(normalizedSearch),
-  );
+  const filteredTeams = teams.filter((team) => {
+    const roles = Array.isArray(team.required_roles) ? team.required_roles.join(' ') : '';
+    const text = `${team.team_name || ''} ${team.target_ctf || ''} ${team.description || ''} ${roles}`;
+    return text.toLowerCase().includes(normalizedSearch);
+  });
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
@@ -142,77 +180,96 @@ export default function CtfListScreen() {
               colors={[COLORS.cyan]}
             />
           }
-          renderItem={({ item }) => (
-            <MicroPressable
-              haptic
-              hapticType="light"
-              scaleDownTo={0.99}
-              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-              hoverStyle={Platform.OS === 'web' ? {
-                borderColor: COLORS.cyan,
-                transform: [{ translateY: -2 }],
-                boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.45)' : '0 4px 16px rgba(0,0,0,0.06)',
-              } as any : undefined}
-            >
-              {/* Card Header */}
-              <View style={styles.cardHeader}>
-                <View style={styles.cardInfo}>
-                  <Text style={[styles.teamName, { color: colors.textPrimary }]}>{item.team_name}</Text>
-                  <View style={styles.targetRow}>
-                    <Ionicons name="trophy-outline" size={14} color={COLORS.cyan} />
-                    <Text style={[styles.targetEvent, { color: COLORS.cyan }]}>{item.target_ctf}</Text>
+          renderItem={({ item }) => {
+            const isLeader = Boolean(user && user.id === item.leader_id);
+
+            return (
+              <MicroPressable
+                haptic
+                hapticType="light"
+                scaleDownTo={0.99}
+                style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+                hoverStyle={Platform.OS === 'web' ? {
+                  borderColor: COLORS.cyan,
+                  transform: [{ translateY: -2 }],
+                  boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.45)' : '0 4px 16px rgba(0,0,0,0.06)',
+                } as any : undefined}
+              >
+                {/* Card Header */}
+                <View style={styles.cardHeader}>
+                  <View style={styles.cardInfo}>
+                    <Text style={[styles.teamName, { color: colors.textPrimary }]}>{item.team_name}</Text>
+                    <View style={styles.targetRow}>
+                      <Ionicons name="trophy-outline" size={14} color={COLORS.cyan} />
+                      <Text style={[styles.targetEvent, { color: COLORS.cyan }]}>{item.target_ctf}</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.cardActions}>
+                    <TouchableOpacity
+                      style={styles.contactBtn}
+                      onPress={() => void openContact(item.contact_link)}
+                      activeOpacity={0.75}
+                    >
+                      <Ionicons name="chatbubble-ellipses-outline" size={14} color={COLORS.background} />
+                      <Text style={styles.contactText}>{t('ctfContact')}</Text>
+                    </TouchableOpacity>
+
+                    {isLeader && (
+                      <TouchableOpacity
+                        style={[styles.deleteBtn, { borderColor: COLORS.danger + '55', backgroundColor: COLORS.danger + '14' }]}
+                        onPress={() => handleDeleteTeam(item)}
+                        activeOpacity={0.75}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('deleteCtfTeam')}
+                      >
+                        <Feather name="trash-2" size={14} color={COLORS.danger} />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
-                <TouchableOpacity
-                  style={styles.contactBtn}
-                  onPress={() => void openContact(item.contact_link)}
-                  activeOpacity={0.75}
-                >
-                  <Ionicons name="chatbubble-ellipses-outline" size={14} color={COLORS.background} />
-                  <Text style={styles.contactText}>{t('ctfContact')}</Text>
-                </TouchableOpacity>
-              </View>
 
-              {/* Description */}
-              <Text style={[styles.description, { color: colors.textSecondary }]}>{item.description}</Text>
+                {/* Description */}
+                <Text style={[styles.description, { color: colors.textSecondary }]}>{item.description}</Text>
 
-              <CommunityMedia
-                path={item.media_path}
-                type={item.media_type}
-                label={item.media_type === 'video' ? t('openVideo') : t('ctfMediaLabel')}
-                videoHint={t('videoAttachmentHint')}
-                backgroundColor={colors.background}
-                borderColor={colors.cardBorder}
-                textColor={colors.textPrimary}
-                mutedColor={colors.textMuted}
-                compact
-              />
+                <CommunityMedia
+                  path={item.media_path}
+                  type={item.media_type}
+                  label={item.media_type === 'video' ? t('openVideo') : t('ctfMediaLabel')}
+                  videoHint={t('videoAttachmentHint')}
+                  backgroundColor={colors.background}
+                  borderColor={colors.cardBorder}
+                  textColor={colors.textPrimary}
+                  mutedColor={colors.textMuted}
+                  compact
+                />
 
-              {/* Roles Needed Chips */}
-              <View style={styles.rolesSection}>
-                <Text style={[styles.rolesLabel, { color: colors.textMuted }]}>{t('ctfLookingFor')}</Text>
-                <View style={styles.chipsContainer}>
-                  {(Array.isArray(item.required_roles) ? item.required_roles : []).map((role) => {
-                    const roleColor = ROLE_COLORS[role] || COLORS.cyan;
-                    return (
-                      <View
-                        key={role}
-                        style={[
-                          styles.roleChip,
-                          {
-                            borderColor: roleColor + '66',
-                            backgroundColor: roleColor + '14',
-                          },
-                        ]}
-                      >
-                        <Text style={[styles.roleText, { color: roleColor }]}>{role}</Text>
-                      </View>
-                    );
-                  })}
+                {/* Roles Needed Chips */}
+                <View style={styles.rolesSection}>
+                  <Text style={[styles.rolesLabel, { color: colors.textMuted }]}>{t('ctfLookingFor')}</Text>
+                  <View style={styles.chipsContainer}>
+                    {(Array.isArray(item.required_roles) ? item.required_roles : []).map((role) => {
+                      const roleColor = ROLE_COLORS[role] || COLORS.cyan;
+                      return (
+                        <View
+                          key={role}
+                          style={[
+                            styles.roleChip,
+                            {
+                              borderColor: roleColor + '66',
+                              backgroundColor: roleColor + '14',
+                            },
+                          ]}
+                        >
+                          <Text style={[styles.roleText, { color: roleColor }]}>{role}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
                 </View>
-              </View>
-            </MicroPressable>
-          )}
+              </MicroPressable>
+            );
+          }}
           ListEmptyComponent={hasError ? (
             <BigTechErrorState
               language={language}
@@ -251,41 +308,53 @@ const styles = StyleSheet.create({
     height: 60,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
   },
-  backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-  headerCenter: { flex: 1, alignItems: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '700' },
-  headerSubtitle: { fontSize: 11, marginTop: 2 },
-  searchBar: { paddingHorizontal: 16, paddingVertical: 12 },
+  backBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCenter: { alignItems: 'center' },
+  headerTitle: { fontSize: 16, fontWeight: '800' },
+  headerSubtitle: { fontSize: 11, marginTop: 1 },
+  searchBar: { paddingHorizontal: 16, paddingVertical: 10 },
   searchBox: {
     height: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    paddingHorizontal: 12,
     borderRadius: 12,
     borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    gap: 8,
   },
-  searchInput: { flex: 1, fontSize: 13 },
-  listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 100 },
+  searchInput: { flex: 1, fontSize: 14, fontWeight: '500' },
+  listContent: { paddingHorizontal: 16, paddingBottom: 100 },
   card: {
-    borderWidth: 1,
     borderRadius: 14,
+    borderWidth: 1,
     padding: 16,
     marginBottom: 12,
   },
   cardHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
+    justifyContent: 'space-between',
     marginBottom: 10,
+    gap: 10,
   },
-  cardInfo: { flex: 1, marginRight: 10 },
-  teamName: { fontSize: 16, fontWeight: '700' },
-  targetRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  targetEvent: { fontSize: 12, fontWeight: '600' },
+  cardInfo: { flex: 1 },
+  cardActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  teamName: { fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  targetRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  targetEvent: { fontSize: 12, fontWeight: '700' },
   contactBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -295,28 +364,40 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
   },
-  contactText: { color: COLORS.background, fontSize: 12, fontWeight: '700' },
+  contactText: { color: COLORS.background, fontSize: 12, fontWeight: '800' },
+  deleteBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   description: { fontSize: 13, lineHeight: 19, marginBottom: 12 },
-  rolesSection: { gap: 6 },
-  rolesLabel: { fontSize: 11, fontWeight: '600' },
+  rolesSection: { marginTop: 10 },
+  rolesLabel: { fontSize: 11, fontWeight: '600', marginBottom: 6 },
   chipsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   roleChip: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: 6,
+    borderWidth: 1,
   },
   roleText: { fontSize: 11, fontWeight: '700' },
   fab: {
     position: 'absolute',
+    bottom: 24,
     right: 20,
-    bottom: 30,
     width: 52,
     height: 52,
-    borderRadius: 16,
+    borderRadius: 26,
     backgroundColor: COLORS.cyan,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 8,
+    elevation: 6,
+    shadowColor: COLORS.cyan,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
   },
 });

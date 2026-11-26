@@ -79,6 +79,19 @@ export default function CreateCtfTeamScreen() {
       return;
     }
 
+    let formattedContact = contactLink.trim();
+    if (!/^https?:\/\//i.test(formattedContact)) {
+      formattedContact = `https://${formattedContact}`;
+    }
+
+    try {
+      const parsed = new URL(formattedContact);
+      if (!parsed.hostname) throw new Error();
+    } catch {
+      Alert.alert(t('errorTitle'), t('ctfFormError'));
+      return;
+    }
+
     if (!user) {
       Alert.alert(t('errorTitle'), t('ctfAuthRequired'));
       return;
@@ -97,7 +110,7 @@ export default function CreateCtfTeamScreen() {
         target_ctf: targetEvent.trim(),
         required_roles: selectedRoles,
         description: description.trim(),
-        contact_link: contactLink.trim(),
+        contact_link: formattedContact,
         leader_id: user.id,
         media_path: uploadedPath,
         media_type: attachment ? inferCommunityMediaType(attachment.mimeType, attachment.fileName) : null,

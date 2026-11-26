@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { getAuthRedirectUrl, getPasswordResetRedirectUrl, withTimeout } from '@/lib/authRedirect';
+import { getPasswordResetRedirectUrl, withTimeout } from '@/lib/authRedirect';
 
 const AUTH_REQUEST_TIMEOUT_MS = 15_000;
 const USERNAME_REQUEST_TIMEOUT_MS = 7_000;
