@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -51,6 +51,7 @@ export default function WriteupDetailScreen() {
   const [error, setError] = useState('');
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
+  const likeRequestPending = useRef(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -89,10 +90,21 @@ export default function WriteupDetailScreen() {
   }, [loadPost]);
 
   const handleToggleLike = async () => {
-    if (!post) return;
-    const { isLiked: nextLiked, newCount } = await toggleLikePost(post.id, likesCount);
-    setIsLiked(nextLiked);
-    setLikesCount(newCount);
+    if (!post || likeRequestPending.current) return;
+    likeRequestPending.current = true;
+
+    const expectedLiked = !isLiked;
+    const expectedCount = Math.max(0, likesCount + (expectedLiked ? 1 : -1));
+    setIsLiked(expectedLiked);
+    setLikesCount(expectedCount);
+
+    try {
+      const { isLiked: nextLiked, newCount } = await toggleLikePost(post.id, likesCount);
+      setIsLiked(nextLiked);
+      setLikesCount(newCount);
+    } finally {
+      likeRequestPending.current = false;
+    }
   };
 
   const handleToggleBookmark = async () => {

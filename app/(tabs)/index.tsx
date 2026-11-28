@@ -13,7 +13,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { ThemeContext } from '../_layout';
 import { translate } from '@/constants/translations';
@@ -44,7 +44,9 @@ type Post = {
 };
 
 export default function HomeScreen() {
-  const [category, setCategory] = useState('All');
+  const { category: categoryParam } = useLocalSearchParams<{ category?: string }>();
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const category = categoryParam && CATEGORIES.includes(categoryParam) ? categoryParam : selectedCategory;
   const [search, setSearch] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
   const [likedIds, setLikedIds] = useState<string[]>([]);
@@ -54,6 +56,7 @@ export default function HomeScreen() {
   const [errorObj, setErrorObj] = useState<unknown | null>(null);
   const requestSequence = useRef(0);
   const hasLoadedOnce = useRef(false);
+  const pendingInteractions = useRef(new Set<string>());
   const { isDark, language } = useContext(ThemeContext);
   const colors = isDark ? COLORS : LIGHT_COLORS;
   const insets = useSafeAreaInsets();
@@ -114,17 +117,43 @@ export default function HomeScreen() {
   }, [loadPosts]);
 
   const handleToggleLike = async (post: Post) => {
-    const currentCount = post.likes_count ?? 0;
-    const { isLiked, newCount } = await toggleLikePost(post.id, currentCount);
-    setLikedIds((prev) => (isLiked ? [...prev, post.id] : prev.filter((id) => id !== post.id)));
-    setPosts((prev) =>
-      prev.map((p) => (p.id === post.id ? { ...p, likes_count: newCount } : p))
-    );
+    const interactionKey = `like:${post.id}`;
+    if (pendingInteractions.current.has(interactionKey)) return;
+    pendingInteractions.current.add(interactionKey);
+
+    const wasLiked = likedIds.includes(post.id);
+    const expectedLiked = !wasLiked;
+    const expectedCount = Math.max(0, (post.likes_count ?? 0) + (expectedLiked ? 1 : -1));
+    setLikedIds((prev) => expectedLiked
+      ? [...prev.filter((id) => id !== post.id), post.id]
+      : prev.filter((id) => id !== post.id));
+    setPosts((prev) => prev.map((item) => (
+      item.id === post.id ? { ...item, likes_count: expectedCount } : item
+    )));
+
+    try {
+      const { isLiked, newCount } = await toggleLikePost(post.id, post.likes_count ?? 0);
+      setLikedIds((prev) => isLiked
+        ? [...prev.filter((id) => id !== post.id), post.id]
+        : prev.filter((id) => id !== post.id));
+      setPosts((prev) => prev.map((item) => (
+        item.id === post.id ? { ...item, likes_count: newCount } : item
+      )));
+    } finally {
+      pendingInteractions.current.delete(interactionKey);
+    }
   };
 
   const handleToggleBookmark = async (post: Post) => {
-    const { allIds } = await toggleBookmarkPostId(post.id);
-    setBookmarkedIds(allIds);
+    const interactionKey = `bookmark:${post.id}`;
+    if (pendingInteractions.current.has(interactionKey)) return;
+    pendingInteractions.current.add(interactionKey);
+    try {
+      const { allIds } = await toggleBookmarkPostId(post.id);
+      setBookmarkedIds(allIds);
+    } finally {
+      pendingInteractions.current.delete(interactionKey);
+    }
   };
 
   const normalizedSearch = search.trim().toLowerCase();
@@ -206,7 +235,12 @@ export default function HomeScreen() {
                   key={item}
                   haptic
                   hapticType="selection"
-                  onPress={() => setCategory(item)}
+                  onPress={() => {
+                    if (categoryParam && CATEGORIES.includes(categoryParam)) {
+                      router.setParams({ category: undefined });
+                    }
+                    setSelectedCategory(item);
+                  }}
                   style={[
                     styles.pill,
                     { backgroundColor: colors.surface, borderColor: colors.cardBorder },
@@ -299,68 +333,74 @@ export default function HomeScreen() {
 
               return (
                 <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(260)}>
-                  <MicroPressable
-                    haptic
-                    hapticType="light"
-                    scaleDownTo={0.985}
-                    onPress={() => { if (!item.isDemo) router.push(`/writeup/${item.id}` as Href); }}
-                    style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-                    hoverStyle={Platform.OS === 'web' ? {
-                      borderColor: COLORS.cyan,
-                      transform: [{ translateY: -2 }],
-                      boxShadow: isDark ? '0 10px 28px rgba(0,0,0,0.5)' : '0 6px 20px rgba(0,0,0,0.06)',
-                    } as any : undefined}
-                    accessibilityRole={item.isDemo ? undefined : 'button'}
-                  >
-                    <View style={styles.cardHeader}>
-                      <View style={styles.avatar}>
-                        <Text style={styles.avatarText}>
-                          {(item.profiles?.username ?? 'C').slice(0, 1).toUpperCase()}
-                        </Text>
+                  <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
+                    <MicroPressable
+                      haptic
+                      hapticType="light"
+                      scaleDownTo={0.995}
+                      onPress={() => { if (!item.isDemo) router.push(`/writeup/${item.id}` as Href); }}
+                      style={styles.cardBody}
+                      accessibilityRole={item.isDemo ? undefined : 'button'}
+                    >
+                      <View style={styles.cardHeader}>
+                        <View style={styles.avatar}>
+                          <Text style={styles.avatarText}>
+                            {(item.profiles?.username ?? 'C').slice(0, 1).toUpperCase()}
+                          </Text>
+                        </View>
+                        <View style={styles.author}>
+                          <Text style={[styles.username, { color: colors.textPrimary }]}>
+                            {item.profiles?.username ?? t('authorDefault')}
+                          </Text>
+                          <Text style={[styles.date, { color: colors.textMuted }]}>
+                            {formatDisplayDate(item.created_at, language)}
+                          </Text>
+                        </View>
+                        <View style={styles.badge}>
+                          <Text style={styles.badgeText}>{item.category}</Text>
+                        </View>
                       </View>
-                      <View style={styles.author}>
-                        <Text style={[styles.username, { color: colors.textPrimary }]}>
-                          {item.profiles?.username ?? t('authorDefault')}
-                        </Text>
-                        <Text style={[styles.date, { color: colors.textMuted }]}>
-                          {formatDisplayDate(item.created_at, language)}
-                        </Text>
-                      </View>
-                      <View style={styles.badge}>
-                        <Text style={styles.badgeText}>{item.category}</Text>
-                      </View>
-                    </View>
 
-                    {item.isDemo && (
-                      <View style={styles.demoLabel}>
-                        <Feather name="star" size={11} color={COLORS.cyan} />
-                        <Text style={styles.demoLabelText}>{t('homeDemoLabel')}</Text>
-                      </View>
-                    )}
+                      {item.isDemo && (
+                        <View style={styles.demoLabel}>
+                          <Feather name="star" size={11} color={COLORS.cyan} />
+                          <Text style={styles.demoLabelText}>{t('homeDemoLabel')}</Text>
+                        </View>
+                      )}
 
-                    <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
-                      {item.title}
-                    </Text>
-                    <Text style={[styles.excerpt, { color: colors.textSecondary }]} numberOfLines={3}>
-                      {item.content_markdown || ''}
-                    </Text>
+                      <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
+                        {item.title}
+                      </Text>
+                      <Text style={[styles.excerpt, { color: colors.textSecondary }]} numberOfLines={3}>
+                        {item.content_markdown || ''}
+                      </Text>
 
-                    <CommunityMedia
-                      path={item.media_path}
-                      type={item.media_type}
-                      label={item.media_type === 'video' ? t('openVideo') : t('addPhotoVideo')}
-                      videoHint={t('videoAttachmentHint')}
-                      backgroundColor={colors.background}
-                      borderColor={colors.cardBorder}
-                      textColor={colors.textPrimary}
-                      mutedColor={colors.textMuted}
-                    />
+                      <CommunityMedia
+                        path={item.media_path}
+                        type={item.media_type}
+                        label={item.media_type === 'video' ? t('openVideo') : t('addPhotoVideo')}
+                        videoHint={t('videoAttachmentHint')}
+                        backgroundColor={colors.background}
+                        borderColor={colors.cardBorder}
+                        textColor={colors.textPrimary}
+                        mutedColor={colors.textMuted}
+                      />
+                    </MicroPressable>
 
                     <View style={styles.cardFooter}>
-                      <Text style={styles.readMore}>
-                        {item.isDemo ? t('homeDemoSample') : t('readWriteup')}
+                      <MicroPressable
+                        haptic
+                        hapticType="light"
+                        disabled={item.isDemo}
+                        onPress={() => router.push(`/writeup/${item.id}` as Href)}
+                        style={styles.readMoreButton}
+                        accessibilityRole={item.isDemo ? undefined : 'button'}
+                      >
+                        <Text style={styles.readMore}>
+                          {item.isDemo ? t('homeDemoSample') : t('readWriteup')}
+                        </Text>
                         {!item.isDemo && <Feather name="arrow-right" size={13} color="#58A6FF" />}
-                      </Text>
+                      </MicroPressable>
 
                       <View style={styles.cardActions}>
                         <MicroPressable
@@ -395,7 +435,7 @@ export default function HomeScreen() {
                         </MicroPressable>
                       </View>
                     </View>
-                  </MicroPressable>
+                  </View>
                 </Animated.View>
               );
             }}
@@ -585,6 +625,9 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
   },
+  cardBody: {
+    width: '100%',
+  },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -655,6 +698,11 @@ const styles = StyleSheet.create({
     color: '#58A6FF',
     fontSize: 12,
     fontWeight: '600',
+  },
+  readMoreButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   cardActions: {
     flexDirection: 'row',

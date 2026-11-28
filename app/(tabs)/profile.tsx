@@ -259,7 +259,7 @@ export default function ProfileScreen() {
 
           {/* Other Navigation Items */}
           {[
-            { title: t('savedItems'), subtitle: t('savedDetail'), icon: 'bookmark' as const, route: '/(tabs)' },
+            { title: t('savedItems'), subtitle: t('savedDetail'), icon: 'bookmark' as const, route: { pathname: '/(tabs)', params: { category: 'Saved' } } },
             { title: t('myWriteups'), subtitle: t('myWriteupsDetail'), icon: 'file-text' as const, route: '/(tabs)' },
             { title: t('settings'), subtitle: t('settingsDescription'), icon: 'sliders' as const, route: '/settings' },
           ].map((item) => (
