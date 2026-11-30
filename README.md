@@ -1,7 +1,7 @@
 # CyberHUB — Mobile Cybersecurity Learning & Community Platform
 
 <p align="center">
-  <img src="assets/images/icon.png" alt="CyberHUB Logo" width="120" height="120" style="border-radius: 24px;" />
+  <img src="assets/brand/logo.svg" alt="CyberHUB Logo" width="300" />
 </p>
 
 <p align="center">

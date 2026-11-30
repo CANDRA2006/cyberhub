@@ -26,6 +26,7 @@ import { HOME_DEMO_POSTS } from '@/constants/dummyData';
 import { formatDisplayDate } from '@/lib/dateUtils';
 import { getLikedPostIds, toggleLikePost } from '@/lib/likes';
 import { getBookmarkedPostIds, toggleBookmarkPostId } from '@/lib/bookmarks';
+import CyberHubLogo from '@/components/CyberHubLogo';
 
 const CATEGORIES = ['All', 'Saved', 'WebSec', 'Forensics', 'Crypto', 'OSINT', 'NetworkSec'];
 type Profile = { username: string | null } | null;
@@ -188,7 +189,22 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={styles.shell}>
-        {/* Search Bar & CTF Quick Navigation */}
+        <View style={styles.brandHeader}>
+          <CyberHubLogo iconSize={32} textSize={18} color={colors.textPrimary} accentColor={isDark ? COLORS.cyanDark : '#007D8A'} />
+          <MicroPressable
+            haptic
+            hapticType="selection"
+            style={[styles.ctfBadge, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
+            hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF14' : '#00E5FF10' } : undefined}
+            onPress={() => router.push('/ctf' as Href)}
+            accessibilityLabel="CTF Teams"
+          >
+            <Ionicons name="flag-outline" size={17} color={COLORS.cyan} />
+            <Text style={styles.ctfBadgeText}>CTF</Text>
+          </MicroPressable>
+        </View>
+
+        {/* Search */}
         <View style={styles.topbar}>
           <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
             <Ionicons name="search-outline" size={18} color={colors.textMuted} />
@@ -207,17 +223,6 @@ export default function HomeScreen() {
             )}
           </View>
 
-          <MicroPressable
-            haptic
-            hapticType="selection"
-            style={[styles.ctfBadge, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}
-            hoverStyle={Platform.OS === 'web' ? { borderColor: COLORS.cyan, backgroundColor: isDark ? '#00E5FF14' : '#00E5FF10' } : undefined}
-            onPress={() => router.push('/ctf' as Href)}
-            accessibilityLabel="CTF Teams"
-          >
-            <Ionicons name="flag-outline" size={17} color={COLORS.cyan} />
-            <Text style={styles.ctfBadgeText}>CTF</Text>
-          </MicroPressable>
         </View>
 
         {/* Category Filter Horizontal Pills */}
@@ -485,13 +490,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     position: 'relative',
   },
-  topbar: {
+  brandHeader: {
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 8,
+    paddingTop: 8,
+    paddingBottom: 2,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+  },
+  topbar: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   search: {
     flex: 1,

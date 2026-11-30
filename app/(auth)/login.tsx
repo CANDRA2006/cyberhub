@@ -19,7 +19,7 @@ import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { LanguagePicker } from '@/components/LanguagePicker';
-import { CyberMascot } from '@/components/CyberMascot';
+import CyberHubLogo from '@/components/CyberHubLogo';
 import { getFriendlyAuthError } from '@/lib/authErrors';
 import GoogleAuthButton from '@/components/GoogleAuthButton';
 
@@ -226,11 +226,7 @@ export default function LoginScreen() {
 
           {/* Brand Header */}
           <Animated.View style={[styles.brand, headerStyle]}>
-            <CyberMascot size={70} />
-            <View style={[styles.logoWrap, isDark ? styles.logoWrapDark : styles.logoWrapLight]}>
-              <Feather name="shield" size={27} color={COLORS.cyan} />
-            </View>
-            <Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text>
+            <CyberHubLogo direction="column" iconSize={64} textSize={25} color={colors.textPrimary} accentColor={isDark ? COLORS.cyanDark : '#007D8A'} />
             <Text style={[styles.tagline, { color: colors.textSecondary }]}>{t('auth_subtitle')}</Text>
           </Animated.View>
 
@@ -453,28 +449,6 @@ const styles = StyleSheet.create({
   },
   languageNav: { alignItems: 'flex-start', marginBottom: 18, zIndex: 5 },
   brand: { alignItems: 'center', marginBottom: 25 },
-  logoWrap: {
-    width: 56,
-    height: 56,
-    borderRadius: 17,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 13,
-  },
-  logoWrapDark: {
-    borderColor: '#00E5FF55',
-    backgroundColor: '#00E5FF12',
-    ...(Platform.OS === 'web' ? {
-      // @ts-ignore web only
-      boxShadow: '0 0 20px #00E5FF22',
-    } : {}),
-  },
-  logoWrapLight: {
-    borderColor: '#00B8CC44',
-    backgroundColor: '#00E5FF0E',
-  },
-  brandName: { fontSize: 25, fontWeight: '800', letterSpacing: 0.3 },
   tagline: { fontSize: 13, marginTop: 5 },
   card: {
     padding: 22,

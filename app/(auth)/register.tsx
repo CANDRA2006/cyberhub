@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import { useAuth } from '@/context/AuthContext';
 import { LanguagePicker } from '@/components/LanguagePicker';
-import { CyberMascot } from '@/components/CyberMascot';
+import CyberHubLogo from '@/components/CyberHubLogo';
 import { useTheme } from '@/context/ThemeContext';
 import { getFriendlyAuthError } from '@/lib/authErrors';
 import GoogleAuthButton from '@/components/GoogleAuthButton';
@@ -186,7 +186,7 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.languageNav}><LanguagePicker /></View>
-        <View style={styles.brand}><CyberMascot size={58} /><View style={styles.logo}><Feather name="shield" size={25} color={COLORS.cyan} /></View><Text style={[styles.brandName, { color: colors.textPrimary }]}>CyberHub</Text></View>
+        <View style={styles.brand}><CyberHubLogo direction="column" iconSize={48} textSize={22} color={colors.textPrimary} accentColor={theme === 'dark' ? COLORS.cyanDark : '#007D8A'} /></View>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.cardBorder }]}>
           {confirmationEmail ? <>
             <View style={styles.confirmIcon}><Feather name="mail" size={25} color={COLORS.cyan} /></View>
@@ -299,8 +299,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 }, content: { flexGrow: 1, justifyContent: 'center', alignSelf: 'center', width: '100%', maxWidth: 520, padding: 24 },
   languageNav: { zIndex: 5, alignItems: 'flex-start', marginBottom: 14 }, brand: { alignItems: 'center', marginBottom: 20 },
-  logo: { width: 48, height: 48, borderRadius: 15, borderWidth: 1, borderColor: '#00E5FF55', backgroundColor: '#00E5FF12', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  brandName: { fontSize: 22, fontWeight: '800' }, card: { padding: 21, borderRadius: 16, borderWidth: 1 }, title: { fontSize: 20, fontWeight: '700', marginBottom: 8 }, center: { textAlign: 'center' },
+  card: { padding: 21, borderRadius: 16, borderWidth: 1 }, title: { fontSize: 20, fontWeight: '700', marginBottom: 8 }, center: { textAlign: 'center' },
   label: { fontSize: 12, fontWeight: '600', marginTop: 12, marginBottom: 7 }, inputWrap: { minHeight: 47, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 10 },
   input: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 10 }, codeInput: { fontSize: 22, fontWeight: '700', letterSpacing: 8, textAlign: 'center' }, codeHint: { fontSize: 11, lineHeight: 16, marginTop: 7, textAlign: 'center' }, validationText: { color: COLORS.danger, fontSize: 11, marginTop: 5 },
   strengthHeading: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }, strengthTitle: { fontSize: 11 }, strengthValue: { fontSize: 11, fontWeight: '700' }, strengthBars: { flexDirection: 'row', gap: 5, marginTop: 7 }, strengthBar: { height: 4, flex: 1, borderRadius: 4 },

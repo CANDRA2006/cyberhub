@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="220" viewBox="0 0 800 220" role="img" aria-labelledby="title">
+  <title id="title">CyberHUB logo</title>
+  <g transform="translate(12 4) scale(0.2)" fill="none" stroke="#101A27" stroke-width="82" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M700 300H420c-50 0-90 40-90 90v244c0 50 40 90 90 90h280" />
+  </g>
+  <circle cx="114.4" cy="106.4" r="4.2" fill="#00B8CC" />
+  <text x="190" y="143" font-family="Inter, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-3">
+    <tspan fill="#101A27">Cyber</tspan><tspan fill="#007D8A">HUB</tspan>
+  </text>
+</svg>
