@@ -302,7 +302,7 @@ Pastikan perangkat komputer Anda telah terinstal perangkat lunak berikut:
 ### 2. Kloning Repositori & Instalasi Dependensi <a id="2-kloning-repositori--instalasi-dependensi"></a>
 ```bash
 # 1. Kloning repositori proyek
-git clone https://github.com/username/cyberhub.git
+git clone https://github.com/candra2006/cyberhub.git
 
 # 2. Masuk ke direktori proyek
 cd cyberhub

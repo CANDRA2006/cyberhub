@@ -302,7 +302,7 @@ Ensure your environment meets the following specifications:
 ### 2. Clone & Dependency Installation <a id="2-clone--dependency-installation"></a>
 ```bash
 # 1. Clone the project repository
-git clone https://github.com/username/cyberhub.git
+git clone https://github.com/candra2006/cyberhub.git
 
 # 2. Change into the application root directory
 cd cyberhub
