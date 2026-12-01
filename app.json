@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "cyberhub",
+    "name": "CyberHUB",
     "slug": "cyberhub",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,10 +8,14 @@
     "scheme": "cyberhub",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.candra.cyberhub",
+      "buildNumber": "1",
       "supportsTablet": true,
       "infoPlist": {}
     },
     "android": {
+      "package": "com.candra.cyberhub",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -30,7 +34,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Izinkan CyberHub mengakses foto dan video yang kamu pilih untuk dibagikan.",
+          "photosPermission": "Izinkan CyberHUB mengakses foto dan video yang kamu pilih untuk dibagikan.",
           "microphonePermission": false
         }
       ],
