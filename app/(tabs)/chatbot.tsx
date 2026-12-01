@@ -26,6 +26,7 @@ import { supabase } from '@/lib/supabase';
 import { chatbotCopy } from '@/constants/chatbotCopy';
 import { CyberMascot } from '@/components/CyberMascot';
 import MicroPressable from '@/components/MicroPressable';
+import { formatDisplayTime, formatShortDisplayDate } from '@/lib/dateUtils';
 
 const HEADER_HEIGHT = 72;
 const MAX_HISTORY = 6;
@@ -59,16 +60,12 @@ function getHistoryErrorKey(error: unknown) {
   return 'historyError';
 }
 
-function localeForLanguage(language: string) {
-  return language === 'ID' ? 'id-ID' : language === 'ZH' ? 'zh-CN' : 'en-US';
-}
-
-function toChatMessage(row: ChatMessageRow, locale: string): ChatMessage {
+function toChatMessage(row: ChatMessageRow, language: string): ChatMessage {
   return {
     id: row.id,
     role: row.role === 'assistant' ? 'bot' : 'user',
     text: row.content,
-    time: new Date(row.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+    time: formatDisplayTime(row.created_at, language),
   };
 }
 
@@ -144,7 +141,7 @@ export default function ChatbotScreen() {
           if (messagesError) throw messagesError;
           restoredMessages = ((rows ?? []) as ChatMessageRow[])
             .reverse()
-            .map((row) => toChatMessage(row, localeForLanguage(languageRef.current)));
+            .map((row) => toChatMessage(row, languageRef.current));
         }
         if (!isCurrent) return;
         setConversations(savedConversations);
@@ -209,9 +206,8 @@ export default function ChatbotScreen() {
         .order('created_at', { ascending: false })
         .limit(500);
       if (error) throw error;
-      const locale = localeForLanguage(language);
       setActiveConversationId(conversation.id);
-      setMessages(((data ?? []) as ChatMessageRow[]).reverse().map((row) => toChatMessage(row, locale)));
+      setMessages(((data ?? []) as ChatMessageRow[]).reverse().map((row) => toChatMessage(row, language)));
       setHistoryVisible(false);
     } catch (error) {
       setConnectionError(getHistoryErrorKey(error));
@@ -286,13 +282,12 @@ export default function ChatbotScreen() {
     const requestTimeout = setTimeout(() => requestController.abort(), 35_000);
 
     const messageId = `${Date.now()}`;
-    const locale = localeForLanguage(language);
     const title = text.replace(/\s+/g, ' ').slice(0, 56);
     const userMessage: ChatMessage = {
       id: messageId,
       role: 'user',
       text,
-      time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+      time: formatDisplayTime(new Date(), language),
     };
     setMessages((current) => [...current, userMessage]);
     let createdConversationId: string | null = null;
@@ -363,7 +358,7 @@ export default function ChatbotScreen() {
         id: `${messageId}-reply`,
         role: 'bot',
         text: data.reply.trim(),
-        time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+        time: formatDisplayTime(new Date(), language),
       };
       setMessages((current) => [...current, botMessage]);
       const { error: saveReplyError } = await supabase.from('chat_messages').insert({
@@ -658,7 +653,7 @@ export default function ChatbotScreen() {
                       </View>
                       <View style={styles.historyItemCopy}>
                         <Text style={[styles.historyItemTitle, { color: colors.textPrimary }]} numberOfLines={1}>{item.title || t('newChat')}</Text>
-                        <Text style={[styles.historyItemDate, { color: colors.textMuted }]}>{new Date(item.updated_at).toLocaleDateString(localeForLanguage(language), { month: 'short', day: 'numeric' })}</Text>
+                        <Text style={[styles.historyItemDate, { color: colors.textMuted }]}>{formatShortDisplayDate(item.updated_at, language)}</Text>
                       </View>
                       {item.id === currentConversationId && <View style={styles.activeChatDot} />}
                     </TouchableOpacity>

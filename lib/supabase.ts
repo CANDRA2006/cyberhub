@@ -19,24 +19,28 @@ export const LargeSecureStoreAdapter: SupportedStorage = {
       return AsyncStorage.getItem(key);
     }
 
-    const firstChunk = await SecureStore.getItemAsync(`${key}.0`);
-    if (firstChunk === null) {
-      // Migrate a session written by the previous AsyncStorage adapter.
-      const legacyValue = await AsyncStorage.getItem(key);
-      if (legacyValue !== null) {
-        await this.setItem(key, legacyValue);
-        await AsyncStorage.removeItem(key);
+    try {
+      const firstChunk = await SecureStore.getItemAsync(`${key}.0`);
+      if (firstChunk === null) {
+        // Migrate a session written by the previous AsyncStorage adapter.
+        const legacyValue = await AsyncStorage.getItem(key);
+        if (legacyValue !== null) {
+          await this.setItem(key, legacyValue);
+          await AsyncStorage.removeItem(key);
+        }
+        return legacyValue;
       }
-      return legacyValue;
-    }
 
-    const chunks = [firstChunk];
-    for (let index = 1; ; index += 1) {
-      const chunk = await SecureStore.getItemAsync(`${key}.${index}`);
-      if (chunk === null) break;
-      chunks.push(chunk);
+      const chunks = [firstChunk];
+      for (let index = 1; ; index += 1) {
+        const chunk = await SecureStore.getItemAsync(`${key}.${index}`);
+        if (chunk === null) break;
+        chunks.push(chunk);
+      }
+      return chunks.join('');
+    } catch {
+      return AsyncStorage.getItem(key).catch(() => null);
     }
-    return chunks.join('');
   },
   async setItem(key, value) {
     if (Platform.OS === 'web') {
@@ -45,9 +49,13 @@ export const LargeSecureStoreAdapter: SupportedStorage = {
       return;
     }
 
-    await this.removeItem(key);
-    const chunks = value.match(new RegExp(`.{1,${CHUNK_SIZE}}`, 'gs')) ?? [''];
-    await Promise.all(chunks.map((chunk, index) => SecureStore.setItemAsync(`${key}.${index}`, chunk)));
+    try {
+      await this.removeItem(key);
+      const chunks = value.match(new RegExp(`.{1,${CHUNK_SIZE}}`, 'gs')) ?? [''];
+      await Promise.all(chunks.map((chunk, index) => SecureStore.setItemAsync(`${key}.${index}`, chunk)));
+    } catch {
+      await AsyncStorage.setItem(key, value).catch(() => {});
+    }
   },
   async removeItem(key) {
     if (Platform.OS === 'web') {
@@ -56,12 +64,16 @@ export const LargeSecureStoreAdapter: SupportedStorage = {
       return;
     }
 
-    for (let index = 0; ; index += 1) {
-      const chunkKey = `${key}.${index}`;
-      if ((await SecureStore.getItemAsync(chunkKey)) === null) break;
-      await SecureStore.deleteItemAsync(chunkKey);
+    try {
+      for (let index = 0; ; index += 1) {
+        const chunkKey = `${key}.${index}`;
+        if ((await SecureStore.getItemAsync(chunkKey)) === null) break;
+        await SecureStore.deleteItemAsync(chunkKey);
+      }
+    } catch {
+      // Ignore SecureStore cleanup failure and clear AsyncStorage fallback.
     }
-    await AsyncStorage.removeItem(key);
+    await AsyncStorage.removeItem(key).catch(() => {});
   },
 };
 

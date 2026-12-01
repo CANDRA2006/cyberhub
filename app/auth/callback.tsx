@@ -187,7 +187,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     alignItems: 'center',
-    textAlign: 'center',
   },
   spinnerWrap: {
     width: 64,

@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   search: {
-    flex: 1,
+    width: '100%',
     height: 44,
     flexDirection: 'row',
     alignItems: 'center',

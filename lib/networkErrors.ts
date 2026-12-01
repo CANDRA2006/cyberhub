@@ -1,3 +1,5 @@
+import { formatDisplayTime } from '@/lib/dateUtils';
+
 export type StandardErrorCode =
   | 'ERR_NETWORK_DISCONNECTED'
   | 'ERR_CONNECTION_TIMED_OUT'
@@ -19,7 +21,7 @@ export type DiagnosticErrorInfo = {
 };
 
 export function parseStandardError(error: unknown, fallbackCode: StandardErrorCode = 'ERR_NETWORK_DISCONNECTED'): DiagnosticErrorInfo {
-  const timestamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const timestamp = formatDisplayTime(new Date(), 'ID', true);
   let rawMessage = '';
   let errorCode: StandardErrorCode = fallbackCode;
   let isOffline = false;

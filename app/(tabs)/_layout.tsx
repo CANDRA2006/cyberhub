@@ -37,6 +37,8 @@ export default function TabLayout() {
       }
     : {
         position: 'absolute' as const,
+        left: 0,
+        right: 0,
         bottom: 0,
         height: 58 + insets.bottom,
         paddingTop: 7,

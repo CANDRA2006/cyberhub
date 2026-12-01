@@ -22,7 +22,7 @@ export { LIGHT_COLORS };
 
 export const ThemeContext = createContext({ isDark: true, language: 'ID' as Language });
 
-void SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function AppNavigator() {
   const { session, isGuest, isLoading: authLoading } = useAuth();
@@ -59,7 +59,7 @@ function AppNavigator() {
   }), [theme, language]);
 
   useEffect(() => {
-    if (isReady) void SplashScreen.hideAsync();
+    if (isReady) void SplashScreen.hideAsync().catch(() => {});
   }, [isReady]);
 
   if (!isReady) return <View style={{ flex: 1, backgroundColor: LIGHT_COLORS.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={COLORS.cyan} /></View>;
