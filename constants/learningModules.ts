@@ -550,6 +550,24 @@ export const LEARNING_MODULES: Record<FocusId, LearningModule[]> = {
       ],
       practice: 'Susun laporan temuan satu halaman untuk kerentanan IDOR yang ditemukan pada aplikasi lab uji coba, lengkap dengan skenario reproduksi cURL, kalkulasi vektor skor CVSS v3.1, dan kode perbaikan.',
     }),
+
+    createModule({
+      id: 'web-capstone-review',
+      title: 'Capstone: Tinjauan Keamanan Aplikasi Web',
+      summary: 'Gabungkan threat modeling, kontrol akses, validasi API, dan prioritas remediasi dalam tinjauan aplikasi latihan.',
+      objective: 'Menyusun tinjauan keamanan berbasis bukti untuk aplikasi lab yang diotorisasi, dari pemetaan aset sampai verifikasi perbaikan.',
+      minutes: 25,
+      difficulty: 'advanced',
+      tags: ['Capstone', 'Threat Modeling', 'OWASP', 'Remediation'],
+      toolsUsed: ['OWASP ZAP', 'Browser DevTools', 'Markdown Report'],
+      standardsRef: ['OWASP ASVS', 'OWASP Top 10', 'NIST SP 800-115'],
+      sections: [
+        { title: '1. Tetapkan ruang lingkup dan alur data', paragraphs: ['Gunakan aplikasi latihan lokal dengan akun uji. Catat aset, peran pengguna, endpoint penting, aliran data sensitif, dan tindakan yang secara tertulis diizinkan.', 'Buat threat model sederhana: tandai batas kepercayaan, aktor, aset, dan kemungkinan penyalahgunaan. Jangan mengirim pemindaian ke sistem publik atau produksi.'] },
+        { title: '2. Periksa kontrol dan bukti', paragraphs: ['Uji kontrol akses menggunakan dua akun uji, validasi input dengan nilai batas, dan periksa kebijakan sesi serta respons API. Simpan request dan response yang telah disanitasi sebagai bukti.', 'Pisahkan observasi yang dapat direproduksi dari dugaan. Beri prioritas berdasarkan dampak, kemungkinan, cakupan aset, dan kemudahan perbaikan.'] },
+        { title: '3. Rekomendasikan lalu verifikasi perbaikan', paragraphs: ['Untuk setiap temuan, tulis dampak, prasyarat, langkah reproduksi minimum, kontrol yang gagal, dan solusi pada sisi server.', 'Ulangi skenario uji setelah perbaikan, catat hasil lulus/gagal, lalu tutup laporan dengan risiko residual dan batasan pemeriksaan.'] },
+      ],
+      practice: 'Pada aplikasi latihan lokal, buat threat model satu halaman dan laporan dua temuan yang sudah disanitasi. Sertakan bukti sebelum/sesudah perbaikan serta pastikan setiap pengujian berada dalam ruang lingkup izin.',
+    }),
   ],
 
   Forensics: [
@@ -811,6 +829,24 @@ export const LEARNING_MODULES: Record<FocusId, LearningModule[]> = {
       ],
       practice: 'Tulis ringkasan eksekutif 2 paragraf untuk temuan insiden malware, jelaskan vektor awal intrusi, rentang waktu infeksi, dan tindakan penahanan (containment) yang direkomendasikan.',
     }),
+
+    createModule({
+      id: 'forensics-capstone-case',
+      title: 'Capstone: Alur Kerja Investigasi Insiden Digital',
+      summary: 'Simulasikan penanganan bukti dari penerimaan kasus dan preservasi hingga analisis, timeline, dan laporan.',
+      objective: 'Menerapkan alur kerja forensik yang dapat diaudit dengan menjaga otorisasi, integritas bukti, dan pemisahan fakta dari hipotesis.',
+      minutes: 25,
+      difficulty: 'advanced',
+      tags: ['Capstone', 'Evidence Handling', 'Timeline', 'Reporting'],
+      toolsUsed: ['SHA-256', 'Autopsy', 'Timeline Worksheet'],
+      standardsRef: ['ISO/IEC 27037', 'ISO/IEC 27042', 'NIST SP 800-86'],
+      sections: [
+        { title: '1. Otorisasi dan preservasi', paragraphs: ['Gunakan image disk sintetis atau dataset forensik publik yang memang disediakan untuk latihan. Catat pemilik bukti, dasar otorisasi, waktu, kondisi media, dan pemeriksa yang bertanggung jawab.', 'Buat salinan kerja, hitung hash sumber dan salinan, dan dokumentasikan setiap perpindahan bukti. Hentikan analisis jika ruang lingkup atau asal bukti tidak dapat dipastikan.'] },
+        { title: '2. Analisis dan konstruksi timeline', paragraphs: ['Kumpulkan artefak relevan seperti event log, metadata file, dan catatan aplikasi. Normalisasi zona waktu sambil menyimpan timestamp asli dan metode konversinya.', 'Buat timeline dari artefak independen. Tandai konflik waktu, celah data, dan tingkat keyakinan; korelasi waktu saja tidak membuktikan sebab-akibat.'] },
+        { title: '3. Kesimpulan yang dapat direproduksi', paragraphs: ['Hubungkan setiap kesimpulan dengan artefak, hash, metode, dan langkah pemeriksaan yang dapat diulang oleh pemeriksa lain.', 'Nyatakan keterbatasan dataset dan pisahkan fakta observasi, interpretasi, serta hal yang belum dapat disimpulkan.'] },
+      ],
+      practice: 'Gunakan dataset forensik latihan: isi formulir chain of custody, verifikasi hash, susun timeline minimal lima artefak, dan tulis laporan ringkas yang menyebutkan keterbatasan serta tingkat keyakinan.',
+    }),
   ],
 
   Crypto: [
@@ -1047,6 +1083,24 @@ export const LEARNING_MODULES: Record<FocusId, LearningModule[]> = {
       ],
       practice: 'Selesaikan tantangan kriptografi sederhana di platform lab lokal: tunjukkan bagaimana dua ciphertext yang dienkripsi dengan kunci XOR sama dapat direkonstruksi plainteksnya.',
     }),
+
+    createModule({
+      id: 'crypto-capstone-design',
+      title: 'Capstone: Meninjau Rancangan Kriptografi Aplikasi',
+      summary: 'Evaluasi kebutuhan perlindungan, pemilihan primitive, siklus hidup kunci, dan batas penggunaan kriptografi.',
+      objective: 'Meninjau rancangan perlindungan data tanpa membuat algoritma sendiri dan menyusun kontrol yang dapat diverifikasi.',
+      minutes: 25,
+      difficulty: 'advanced',
+      tags: ['Capstone', 'AEAD', 'Key Management', 'Threat Review'],
+      toolsUsed: ['libsodium', 'OWASP Cryptographic Storage Cheat Sheet'],
+      standardsRef: ['NIST SP 800-57', 'NIST SP 800-38D', 'OWASP Cryptographic Storage Cheat Sheet'],
+      sections: [
+        { title: '1. Definisikan aset dan kebutuhan', paragraphs: ['Petakan data saat tersimpan, dikirim, dan diproses. Tentukan kebutuhan kerahasiaan, integritas, autentikasi, retensi, serta pihak yang boleh mengakses kunci.', 'Tentukan batas kepercayaan dan konsekuensi kebocoran. Jangan menganggap encoding atau hashing cepat sebagai enkripsi.'] },
+        { title: '2. Tinjau primitive dan kunci', paragraphs: ['Pilih pustaka terpelihara dan mode AEAD standar untuk enkripsi data. Catat format nonce, tag autentikasi, pengikatan metadata, dan perilaku saat verifikasi gagal.', 'Rancang pembuatan, penyimpanan, rotasi, pencabutan, dan pemulihan kunci. Jangan menaruh secret di repositori atau log, dan jangan menggunakan ulang nonce dengan kunci yang sama pada mode yang melarangnya.'] },
+        { title: '3. Validasi rancangan', paragraphs: ['Buat daftar skenario uji untuk ciphertext yang dimodifikasi, kunci tidak tersedia, rotasi versi, dan pemulihan cadangan.', 'Minta tinjauan pihak lain dan dokumentasikan asumsi serta risiko residual. Gunakan pustaka standar; jangan merancang algoritma kriptografi baru.'] },
+      ],
+      practice: 'Buat diagram alur data untuk aplikasi contoh, tulis keputusan primitive dan manajemen kunci, lalu susun lima kasus uji termasuk ciphertext termodifikasi dan rotasi kunci.',
+    }),
   ],
 
   NetworkSec: [
@@ -1279,6 +1333,24 @@ export const LEARNING_MODULES: Record<FocusId, LearningModule[]> = {
         },
       ],
       practice: 'Susun checklist respons cepat penanganan alert beaconing malware: pihak internal yang harus dihubungi, aturan isolasi VLAN darurat, dan instruksi preservasi memori RAM sebelum reboot.',
+    }),
+
+    createModule({
+      id: 'network-capstone-defense',
+      title: 'Capstone: Rancangan Pertahanan dan Respons Jaringan',
+      summary: 'Rancang segmentasi, pemantauan, aturan akses, dan respons terukur untuk topologi perusahaan simulasi.',
+      objective: 'Menghasilkan rancangan pertahanan jaringan yang membatasi pergerakan lateral sekaligus mendukung investigasi dan pemulihan.',
+      minutes: 25,
+      difficulty: 'advanced',
+      tags: ['Capstone', 'Segmentation', 'Monitoring', 'Incident Response'],
+      toolsUsed: ['Network Diagram', 'Wireshark', 'Suricata'],
+      standardsRef: ['NIST SP 800-41', 'NIST SP 800-61', 'NIST SP 800-94'],
+      sections: [
+        { title: '1. Petakan aset dan batas jaringan', paragraphs: ['Gunakan topologi simulasi dengan workstation, server aplikasi, database, perangkat administrasi, dan jaringan tamu. Labeli pemilik, klasifikasi data, jalur komunikasi yang diperlukan, dan layanan yang terekspos.', 'Pisahkan zona berdasarkan kebutuhan akses. Dokumentasikan aturan yang mengizinkan alur bisnis dan aturan eksplisit yang menolak akses lain.'] },
+        { title: '2. Rencanakan telemetri dan alert', paragraphs: ['Pilih sumber log untuk DNS, autentikasi, firewall, endpoint, dan sensor jaringan. Catat sinkronisasi waktu, retensi, akses, serta data sensitif yang perlu disamarkan.', 'Buat alert konseptual dengan konteks aset, baseline, ambang, tingkat keparahan, dan langkah validasi agar alert dapat ditindaklanjuti.'] },
+        { title: '3. Simulasikan containment dan pemulihan', paragraphs: ['Tuliskan siapa yang berwenang mengisolasi aset, bagaimana bukti relevan dipertahankan, dan cara menjaga layanan penting tetap tersedia.', 'Tetapkan kriteria eradikasi, pemulihan dari cadangan tervalidasi, pemantauan pasca-insiden, dan tinjauan pembelajaran.'] },
+      ],
+      practice: 'Gambar topologi lab tiga zona, buat matriks alur yang diizinkan, satu alert dengan prosedur triase, dan runbook containment yang menjaga bukti serta layanan kritis.',
     }),
   ],
 };

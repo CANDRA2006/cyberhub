@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View }
 import { useLocalSearchParams, router, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import type { EmailOtpType, Session } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
@@ -11,6 +12,9 @@ import { supabase } from '@/lib/supabase';
 import { exchangeAuthCodeForSession } from '@/lib/authCallback';
 import { withTimeout } from '@/lib/authRedirect';
 import { getFriendlyAuthError } from '@/lib/authErrors';
+
+// Complete browser-based OAuth redirects on the page that receives them.
+WebBrowser.maybeCompleteAuthSession();
 
 export default function AuthCallbackScreen() {
   const { t } = useTranslation();
@@ -22,6 +26,7 @@ export default function AuthCallbackScreen() {
 
   const routeParams = useLocalSearchParams<{
     code?: string | string[];
+    flow?: string | string[];
     token_hash?: string | string[];
     type?: string | string[];
     access_token?: string | string[];
@@ -53,6 +58,7 @@ export default function AuthCallbackScreen() {
 
     return {
       code: value('code'),
+      flow: value('flow'),
       tokenHash: value('token_hash'),
       type: value('type'),
       accessToken: value('access_token'),
@@ -63,7 +69,7 @@ export default function AuthCallbackScreen() {
 
   const [result, setResult] = useState<{ linkKey: string; error: string } | null>(null);
   const handledLink = useRef('\u0000');
-  const isRecovery = parsed.type === 'recovery';
+  const isRecovery = parsed.type === 'recovery' || parsed.flow === 'recovery';
   const hasPayload = Boolean(parsed.code || parsed.tokenHash || (parsed.accessToken && parsed.refreshToken));
   const linkKey = parsed.code ?? parsed.tokenHash ?? (parsed.accessToken && parsed.refreshToken ? `${parsed.accessToken}:${parsed.refreshToken}` : '');
 
@@ -136,7 +142,7 @@ export default function AuthCallbackScreen() {
       active = false;
       clearTimeout(timeout);
     };
-  }, [isRecovery, linkKey, parsed.accessToken, parsed.code, parsed.error, parsed.refreshToken, parsed.tokenHash, parsed.type]);
+  }, [isRecovery, linkKey, parsed.accessToken, parsed.code, parsed.error, parsed.flow, parsed.refreshToken, parsed.tokenHash, parsed.type]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

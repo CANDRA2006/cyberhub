@@ -26,7 +26,14 @@ export const LargeSecureStoreAdapter: SupportedStorage = {
         const legacyValue = await AsyncStorage.getItem(key);
         if (legacyValue !== null) {
           await this.setItem(key, legacyValue);
-          await AsyncStorage.removeItem(key);
+          const migratedChunks: string[] = [];
+          for (let index = 0; ; index += 1) {
+            const chunk = await SecureStore.getItemAsync(`${key}.${index}`);
+            if (chunk === null) break;
+            migratedChunks.push(chunk);
+          }
+          // Keep the fallback copy unless every chunk was stored successfully.
+          if (migratedChunks.join('') === legacyValue) await AsyncStorage.removeItem(key);
         }
         return legacyValue;
       }

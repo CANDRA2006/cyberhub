@@ -16,26 +16,11 @@ export function getAuthRedirectUrl() {
   return configuredRedirect || runtimeRedirect;
 }
 
-/** Prefer the public web app for password recovery so links also work on a device without the app installed. */
+/** Keep password recovery in the same app/browser context that created its PKCE verifier. */
 export function getPasswordResetRedirectUrl() {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    return new URL('/auth/callback', window.location.origin).toString();
-  }
-
-  const webAppUrl = process.env.EXPO_PUBLIC_WEB_APP_URL?.trim();
-  if (webAppUrl) {
-    try {
-      const parsed = new URL(webAppUrl);
-      if (parsed.protocol === 'https:' || parsed.hostname === 'localhost') {
-        const basePath = parsed.pathname.replace(/\/+$/, '');
-        return new URL(`${basePath}/auth/callback`, parsed.origin).toString();
-      }
-    } catch {
-      // Fall back to the native deep link when the optional web URL is not configured correctly.
-    }
-  }
-
-  return getAuthRedirectUrl();
+  const redirectUrl = new URL(getAuthRedirectUrl());
+  redirectUrl.searchParams.set('flow', 'recovery');
+  return redirectUrl.toString();
 }
 
 export function withTimeout<T>(request: PromiseLike<T>, durationMs: number, message: string): Promise<T> {

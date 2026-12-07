@@ -116,6 +116,46 @@ export const LEARNING_QUIZZES: Record<string, LearningQuiz> = {
     correctOptionIndex: 1,
     explanation: 'Laporan sebaiknya cukup untuk memvalidasi masalah tanpa membuka data sensitif atau melampaui ruang lingkup.',
   },
+  'web-capstone-review': {
+    question: 'Apa yang harus dilakukan sebelum memeriksa aplikasi web dalam capstone?',
+    options: [
+      'Memastikan izin dan ruang lingkup, lalu memakai akun dan lingkungan latihan yang disediakan.',
+      'Memindai domain publik yang terlihat mirip agar hasilnya lebih realistis.',
+      'Menguji layanan produksi selama jam sibuk untuk mendapatkan lebih banyak data.',
+    ],
+    correctOptionIndex: 0,
+    explanation: 'Pengujian hanya boleh dilakukan pada aset yang tercakup izin. Bukti perlu disanitasi dan temuan diverifikasi sesudah perbaikan.',
+  },
+  'forensics-capstone-case': {
+    question: 'Apa yang paling mendukung kesimpulan forensik yang dapat diaudit?',
+    options: [
+      'Kesimpulan yang mengikuti asumsi awal tanpa menyimpan catatan pemeriksaan.',
+      'Artefak terverifikasi, metode terdokumentasi, dan pemisahan fakta dari interpretasi.',
+      'Satu timestamp tanpa konteks atau informasi zona waktu.',
+    ],
+    correctOptionIndex: 1,
+    explanation: 'Integritas bukti, chain of custody, metode yang dapat diulang, serta batasan analisis memungkinkan pemeriksa lain menilai kesimpulan.',
+  },
+  'crypto-capstone-design': {
+    question: 'Pilihan mana yang paling tepat saat meninjau enkripsi data aplikasi?',
+    options: [
+      'Membuat algoritma sendiri agar kebutuhan aplikasi terpenuhi persis.',
+      'Memakai encoding Base64 karena mudah dibalik oleh aplikasi.',
+      'Menggunakan pustaka terpelihara dan mode standar, dengan nonce serta siklus hidup kunci yang jelas.',
+    ],
+    correctOptionIndex: 2,
+    explanation: 'Primitive standar dan pustaka teruji mengurangi risiko kesalahan implementasi; pengelolaan nonce dan kunci tetap harus dirancang.',
+  },
+  'network-capstone-defense': {
+    question: 'Apa tujuan utama matriks alur jaringan pada rancangan pertahanan?',
+    options: [
+      'Mendokumentasikan komunikasi yang dibutuhkan dan menolak akses lain secara eksplisit.',
+      'Mengizinkan seluruh segmen berkomunikasi agar troubleshooting mudah.',
+      'Menghilangkan semua log agar tidak ada data sensitif yang tersimpan.',
+    ],
+    correctOptionIndex: 0,
+    explanation: 'Alur yang jelas mendukung segmentasi, membatasi pergerakan lateral, dan menyediakan dasar untuk validasi serta respons insiden.',
+  },
   'forensics-ethics': {
     question: 'Apa yang perlu ditetapkan sebelum mengumpulkan bukti digital?',
     options: [

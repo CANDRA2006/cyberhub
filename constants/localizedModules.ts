@@ -1,4 +1,5 @@
 import { LEARNING_MODULES, type FocusId, type LearningModule } from './learningModules';
+import { LEARNING_EXTENSIONS } from './learningExtensions';
 import type { Language } from './translations';
 import { type LearningQuiz } from './learningQuizzes';
 
@@ -1143,6 +1144,54 @@ const EN_MODULES: Record<string, ModuleLocalization> = {
       explanation: 'Network isolation stops attacker propagation while preserving volatile evidence for forensic analysis.',
     },
   },
+  'web-capstone-review': {
+    title: 'Capstone: Web Application Security Review',
+    summary: 'Combine threat modeling, access controls, API validation, and remediation priorities in a review of a training app.',
+    objective: 'Produce an evidence-based security review for an authorized lab app, from asset mapping to fix verification.',
+    sections: [
+      { title: '1. Set scope and map data flows', paragraphs: ['Use a local training app and test accounts. Record assets, user roles, sensitive data flows, key endpoints, and explicitly authorized actions.', 'Build a simple threat model with trust boundaries, actors, assets, and abuse cases. Keep scans within the authorized lab scope.'] },
+      { title: '2. Check controls and evidence', paragraphs: ['Test access controls with two test accounts, validate API input boundaries, and review session behavior. Save sanitized requests and responses as evidence.', 'Separate reproducible observations from hypotheses. Prioritize findings by impact, likelihood, affected assets, and remediation effort.'] },
+      { title: '3. Recommend and verify fixes', paragraphs: ['For each finding, describe impact, prerequisites, minimal reproduction steps, failed control, and a server-side fix.', 'Repeat the test after remediation, record pass/fail results, and state residual risk and review limitations.'] },
+    ],
+    practice: 'For a local training app, create a one-page threat model and a report with two sanitized findings. Include evidence before and after fixes and confirm the tests stayed in scope.',
+    quiz: { question: 'What should you do before reviewing a web app in this capstone?', options: ['Confirm authorization and scope, then use the provided lab and test accounts.', 'Scan a similar-looking public domain for realism.', 'Test production services during peak hours to collect more data.'], explanation: 'Testing is limited to authorized assets. Sanitize evidence and verify findings after remediation.' },
+  },
+  'forensics-capstone-case': {
+    title: 'Capstone: Digital Incident Investigation Workflow',
+    summary: 'Simulate evidence intake and preservation through analysis, timeline construction, and reporting.',
+    objective: 'Apply an auditable forensic workflow that preserves authorization, evidence integrity, and the distinction between facts and hypotheses.',
+    sections: [
+      { title: '1. Authorization and preservation', paragraphs: ['Use a synthetic disk image or a forensic dataset explicitly released for training. Record authority, evidence owner, time, media condition, and examiner.', 'Create a working copy, hash source and copy, and document every transfer. Stop if scope or provenance cannot be established.'] },
+      { title: '2. Analyze and build a timeline', paragraphs: ['Collect relevant artifacts such as event logs, file metadata, and application records. Normalize time zones while preserving original timestamps and conversion methods.', 'Build a timeline from independent artifacts. Flag conflicts, data gaps, and confidence; timestamps alone do not prove causality.'] },
+      { title: '3. Write reproducible conclusions', paragraphs: ['Link each conclusion to artifacts, hashes, methods, and steps another examiner can repeat.', 'State dataset limitations and distinguish observed facts, interpretation, and questions that remain unresolved.'] },
+    ],
+    practice: 'Using a training dataset, complete a chain-of-custody form, verify hashes, build a timeline from at least five artifacts, and write a concise report with limitations and confidence.',
+    quiz: { question: 'What best supports an auditable forensic conclusion?', options: ['A conclusion based on the initial assumption without examination notes.', 'Verified artifacts, documented methods, and a clear separation of facts and interpretation.', 'A single timestamp without context or time-zone details.'], explanation: 'Evidence integrity, chain of custody, repeatable methods, and stated limitations let another examiner assess the conclusion.' },
+  },
+  'crypto-capstone-design': {
+    title: 'Capstone: Review an Application Cryptography Design',
+    summary: 'Evaluate protection needs, primitive selection, key lifecycle, and the limits of cryptography.',
+    objective: 'Review an application data-protection design without inventing algorithms and specify verifiable controls.',
+    sections: [
+      { title: '1. Define assets and requirements', paragraphs: ['Map data at rest, in transit, and in use. Define confidentiality, integrity, authentication, retention, and who may access keys.', 'Identify trust boundaries and breach impact. Do not treat encoding or a fast hash as encryption.'] },
+      { title: '2. Review primitives and keys', paragraphs: ['Choose a maintained library and a standard AEAD mode for data encryption. Document nonce format, authentication tag, associated data, and failure behavior.', 'Plan key generation, storage, rotation, revocation, and recovery. Keep secrets out of source code and logs; avoid nonce reuse where the mode forbids it.'] },
+      { title: '3. Validate the design', paragraphs: ['Write test cases for modified ciphertext, unavailable keys, version rotation, and backup recovery.', 'Request peer review and record assumptions and residual risk. Use standard libraries; do not design a new cryptographic algorithm.'] },
+    ],
+    practice: 'Diagram a sample app data flow, document primitive and key-management choices, then define five tests including modified ciphertext and key rotation.',
+    quiz: { question: 'What is the best choice when reviewing application data encryption?', options: ['Invent an algorithm tailored exactly to the application.', 'Use Base64 encoding because the application can reverse it.', 'Use a maintained library and standard mode with a defined nonce and key lifecycle.'], explanation: 'Standard primitives and tested libraries reduce implementation risk, while nonce and key management still require careful design.' },
+  },
+  'network-capstone-defense': {
+    title: 'Capstone: Network Defense and Incident Response Design',
+    summary: 'Design segmentation, monitoring, access rules, and proportionate response for a simulated enterprise network.',
+    objective: 'Produce a network defense design that limits lateral movement while supporting investigation and recovery.',
+    sections: [
+      { title: '1. Map assets and network boundaries', paragraphs: ['Use a simulated topology with workstations, application servers, databases, admin devices, and guest networks. Label owners, data classes, required communication, and exposed services.', 'Separate zones by access needs. Document business flows that are allowed and explicitly deny other access.'] },
+      { title: '2. Plan telemetry and alerts', paragraphs: ['Select sources for DNS, authentication, firewall, endpoint, and network sensor logs. Record time synchronization, retention, access, and sensitive data that must be masked.', 'Design actionable alerts with asset context, baseline, threshold, severity, and validation steps.'] },
+      { title: '3. Simulate containment and recovery', paragraphs: ['Specify who can isolate an asset, how relevant evidence is preserved, and how critical services remain available.', 'Define eradication criteria, recovery from verified backups, post-incident monitoring, and lessons learned.'] },
+    ],
+    practice: 'Draw a three-zone lab topology, define an allowlist of network flows, write one alert triage procedure, and create a containment runbook that preserves evidence and critical services.',
+    quiz: { question: 'What is the main purpose of a network flow matrix in a defense design?', options: ['Document required communication and explicitly deny other access.', 'Allow all zones to communicate to simplify troubleshooting.', 'Remove all logs so no sensitive data is retained.'], explanation: 'Clear flows support segmentation, limit lateral movement, and provide a basis for validation and incident response.' },
+  },
 };
 
 const ZH_MODULES: Record<string, ModuleLocalization> = {
@@ -2281,7 +2330,14 @@ const ZH_MODULES: Record<string, ModuleLocalization> = {
 
 export function getLocalizedLearningModules(focusId: FocusId, language: Language): LearningModule[] {
   const baseModules = LEARNING_MODULES[focusId] || [];
-  if (language === 'ID') return baseModules;
+  if (language === 'ID') {
+    return baseModules.map((mod) => {
+      const extension = LEARNING_EXTENSIONS[mod.id];
+      return extension
+        ? { ...mod, sections: [...mod.sections, extension] }
+        : mod;
+    });
+  }
 
   const dictionary = language === 'ZH' ? ZH_MODULES : EN_MODULES;
 

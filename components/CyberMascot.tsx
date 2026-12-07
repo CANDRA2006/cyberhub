@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { COLORS } from '@/constants/Colors';
 
-export type MascotStatus = 'awake' | 'sleeping' | 'error' | 'thinking';
+export type MascotStatus = 'awake' | 'sleeping' | 'error' | 'thinking' | 'welcome';
 
 type CyberMascotProps = {
   size?: number;
@@ -14,6 +14,7 @@ type CyberMascotProps = {
 export function CyberMascot({ size = 72, animated = true, status = 'awake' }: CyberMascotProps) {
   const isSleeping = status === 'sleeping';
   const isError = status === 'error';
+  const isWelcome = status === 'welcome';
   // Breathing / bobbing animation
   const bob = useState(() => new Animated.Value(0))[0];
 
@@ -21,6 +22,7 @@ export function CyberMascot({ size = 72, animated = true, status = 'awake' }: Cy
   const z1Anim = useState(() => new Animated.Value(0))[0];
   const z2Anim = useState(() => new Animated.Value(0))[0];
   const z3Anim = useState(() => new Animated.Value(0))[0];
+  const wave = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (!animated) return;
@@ -81,6 +83,23 @@ export function CyberMascot({ size = 72, animated = true, status = 'awake' }: Cy
       if (zMotion) zMotion.stop();
     };
   }, [animated, bob, isSleeping, size, z1Anim, z2Anim, z3Anim]);
+
+  useEffect(() => {
+    if (!animated || !isWelcome) {
+      wave.setValue(0);
+      return;
+    }
+
+    const waveMotion = Animated.loop(
+      Animated.sequence([
+        Animated.timing(wave, { toValue: 1, duration: 190, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(wave, { toValue: 0, duration: 190, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+      { iterations: 5 },
+    );
+    waveMotion.start();
+    return () => waveMotion.stop();
+  }, [animated, isWelcome, wave]);
 
   // Color theme adjustments for status
   const primaryAccent = isError ? COLORS.warning : isSleeping ? '#4E7A8A' : COLORS.cyan;
@@ -196,23 +215,43 @@ export function CyberMascot({ size = 72, animated = true, status = 'awake' }: Cy
           )}
 
           {/* Mouth */}
-          <View
-            style={[
-              styles.mouth,
-              {
-                width: isSleeping ? size * 0.12 : size * 0.18,
-                height: isSleeping ? size * 0.025 : size * 0.035,
-                bottom: size * 0.1,
-                borderRadius: size * 0.03,
-                backgroundColor: isSleeping ? '#254A56' : isError ? '#78350F' : '#3D8491',
-              },
-            ]}
-          />
+          {isWelcome ? (
+            <View
+              style={[
+                styles.happyMouth,
+                {
+                  width: size * 0.2,
+                  height: size * 0.08,
+                  bottom: size * 0.075,
+                  borderBottomColor: primaryAccent,
+                },
+              ]}
+            />
+          ) : (
+            <View
+              style={[
+                styles.mouth,
+                {
+                  width: isSleeping ? size * 0.12 : size * 0.18,
+                  height: isSleeping ? size * 0.025 : size * 0.035,
+                  bottom: size * 0.1,
+                  borderRadius: size * 0.03,
+                  backgroundColor: isSleeping ? '#254A56' : isError ? '#78350F' : '#3D8491',
+                },
+              ]}
+            />
+          )}
         </View>
 
         {/* Arms */}
         <View style={[styles.arm, { width: size * 0.13, height: size * 0.18, left: size * 0.18, top: size * 0.75, borderColor: primaryAccent + '88', backgroundColor: earColor }]} />
-        <View style={[styles.arm, { width: size * 0.13, height: size * 0.18, right: size * 0.18, top: size * 0.75, borderColor: primaryAccent + '88', backgroundColor: earColor }]} />
+        <Animated.View
+          style={[
+            styles.arm,
+            { width: size * 0.13, height: size * 0.18, right: size * 0.18, top: size * 0.75, borderColor: primaryAccent + '88', backgroundColor: earColor },
+            isWelcome && { transform: [{ rotate: wave.interpolate({ inputRange: [0, 1], outputRange: ['-22deg', '24deg'] }) }] },
+          ]}
+        />
 
         {/* Body Shield */}
         <View
@@ -289,6 +328,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 6,
   },
   mouth: { position: 'absolute', alignSelf: 'center' },
+  happyMouth: {
+    position: 'absolute',
+    alignSelf: 'center',
+    borderBottomWidth: 2.5,
+    borderBottomLeftRadius: 999,
+    borderBottomRightRadius: 999,
+  },
   arm: { position: 'absolute', borderWidth: 1, borderRadius: 10 },
   body: { position: 'absolute', borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   foot: { position: 'absolute', backgroundColor: '#1C4553', borderRadius: 8 },

@@ -559,11 +559,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   learningCard: {
-    minHeight: 72,
+    minHeight: 78,
     marginHorizontal: 16,
     marginBottom: 10,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 18,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -631,9 +631,9 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
+    borderRadius: 20,
+    padding: 18,
+    marginBottom: 16,
   },
   cardBody: {
     width: '100%',
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
+    marginTop: 16,
   },
   readMore: {
     color: '#58A6FF',

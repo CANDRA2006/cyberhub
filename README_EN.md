@@ -323,13 +323,12 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=replace_with_sb_publishable_key
 
 # Deep Link Scheme for Mobile Authentication Callbacks
 EXPO_PUBLIC_AUTH_REDIRECT_URL=cyberhub://auth/callback
-
-# Web Application Base URL (for cross-platform password recovery links)
-EXPO_PUBLIC_WEB_APP_URL=https://cyberhub.expo.app
 ```
 
 > [!NOTE]
-> Add `cyberhub://auth/callback` and `<web-app-url>/auth/callback` to the Redirect URLs whitelist under Supabase Authentication -> URL Configuration.
+> **Google OAuth setup:** enable Google under Supabase Authentication -> Providers and enter a Google Cloud **Web application** OAuth Client ID and Secret. In Google Cloud, add your local web origin (the origin Expo opens, usually `http://localhost:8081`) and the Supabase callback URI `https://<project-ref>.supabase.co/auth/v1/callback`. In Supabase Authentication -> URL Configuration, add `cyberhub://auth/callback`, your local web origin ending in `/auth/callback` (for example `http://localhost:8081/auth/callback`), and the production web callback if applicable. For Expo Go testing, allow the development redirect `exp://**`; keep `cyberhub://auth/callback` for development/production builds. `EXPO_PUBLIC_AUTH_REDIRECT_URL` is used by app builds, while Expo Go selects Metro's temporary URL automatically. Restart Metro with `npx expo start -c` after changing `.env`.
+
+> In VS Code, run `npx expo start` and press `w` to open the site in regular Chrome, or scan the QR code with Expo Go on a phone connected to the same network. Do not test Google OAuth inside the VS Code Preview webview: Google blocks OAuth in embedded webviews. If the consent screen still returns 403, open Google Cloud -> Google Auth Platform -> Audience, choose External for general users, and add the Google account being used as a Test user while the app is in Testing status. Check that the callback URL matches Supabase Redirect URLs and that the Google Provider has the saved Client ID/Secret. Use a development or production build for the stable `cyberhub://` deep link; Expo Go uses a temporary URL.
 
 ### 4. Supabase Setup (Database & Storage) <a id="4-supabase-setup-database--storage"></a>
 To link to your own Supabase cloud or local project:

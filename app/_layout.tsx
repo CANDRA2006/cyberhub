@@ -11,6 +11,7 @@ import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { COLORS, LIGHT_COLORS } from '@/constants/Colors';
 import i18n from '@/constants/i18n';
 import { normalizeLanguage, type Language } from '@/constants/translations';
+import WelcomeOverlay from '@/components/WelcomeOverlay';
 import 'react-native-reanimated';
 
 export { ErrorBoundary } from 'expo-router';
@@ -29,6 +30,7 @@ function AppNavigator() {
   const { theme, isReady: themeReady } = useTheme();
   const segments = useSegments();
   const router = useRouter();
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const [language, setLanguage] = useState(i18n.language);
   useEffect(() => {
     const updateLanguage = (nextLanguage: string) => setLanguage(nextLanguage);
@@ -36,6 +38,8 @@ function AppNavigator() {
     return () => { i18n.off('languageChanged', updateLanguage); };
   }, []);
   const isReady = !authLoading && themeReady;
+
+  const welcomeVisible = isReady && !welcomeDismissed;
 
   useEffect(() => {
     if (!isReady) return;
@@ -65,19 +69,28 @@ function AppNavigator() {
   if (!isReady) return <View style={{ flex: 1, backgroundColor: LIGHT_COLORS.background, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={COLORS.cyan} /></View>;
 
   return <ThemeContext.Provider value={legacyTheme}><NavigationThemeProvider value={navigationTheme}>
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="auth/callback" />
-      <Stack.Screen name="auth/reset-password" />
-      <Stack.Screen name="learning/[focus]/[module]" />
-      <Stack.Screen name="settings/index" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="ctf/index" />
-      <Stack.Screen name="ctf/create" />
-      <Stack.Screen name="writeup/create" />
-      <Stack.Screen name="writeup/[id]" />
-    </Stack>
-    <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="auth/reset-password" />
+        <Stack.Screen name="learning/[focus]/[module]" />
+        <Stack.Screen name="settings/index" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="ctf/index" />
+        <Stack.Screen name="ctf/create" />
+        <Stack.Screen name="writeup/create" />
+        <Stack.Screen name="writeup/[id]" />
+      </Stack>
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      {welcomeVisible && (
+        <WelcomeOverlay
+          isDark={theme === 'dark'}
+          language={legacyTheme.language}
+          onFinish={() => setWelcomeDismissed(true)}
+        />
+      )}
+    </View>
   </NavigationThemeProvider></ThemeContext.Provider>;
 }
 

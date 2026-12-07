@@ -323,13 +323,12 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=replace_with_sb_publishable_key
 
 # Skema URL Redirect untuk Otentikasi Seluler (Deep Linking)
 EXPO_PUBLIC_AUTH_REDIRECT_URL=cyberhub://auth/callback
-
-# URL Aplikasi Web Expo (untuk pemulihan kata sandi lintas perangkat)
-EXPO_PUBLIC_WEB_APP_URL=https://cyberhub.expo.app
 ```
 
 > [!NOTE]
-> Pastikan Anda telah menambahkan `cyberhub://auth/callback` dan `<web-app-url>/auth/callback` ke dalam daftar Redirect URLs pada dashboard Supabase Authentication -> URL Configuration.
+> **Konfigurasi Google OAuth:** aktifkan Google di Supabase Authentication -> Providers dan isi OAuth Client ID/Secret tipe **Web application** dari Google Cloud. Pada Google Cloud, tambahkan origin web lokal (alamat origin yang dibuka Expo, umumnya `http://localhost:8081`) serta URI callback Supabase `https://<project-ref>.supabase.co/auth/v1/callback`. Pada Supabase Authentication -> URL Configuration, masukkan `cyberhub://auth/callback`, origin web lokal diakhiri `/auth/callback` (misalnya `http://localhost:8081/auth/callback`), dan URL web produksi `/auth/callback` jika ada. Untuk uji Expo Go, izinkan redirect development `exp://**`; batasi ke URL skema `cyberhub://auth/callback` untuk development/production build. `EXPO_PUBLIC_AUTH_REDIRECT_URL` dipakai pada build aplikasi, sementara Expo Go memilih URL sementara dari Metro otomatis. Sesudah mengubah `.env`, mulai ulang Metro dengan `npx expo start -c`.
+
+> Di VS Code, jalankan `npx expo start`, tekan `w` untuk membuka situs di Chrome biasa, atau pindai QR untuk Expo Go di ponsel pada jaringan yang sama. Jangan uji Google OAuth dari webview Preview VS Code: Google memblokir OAuth di embedded webview. Jika consent screen masih memberi 403, buka Google Cloud -> Google Auth Platform -> Audience, pilih External untuk pengguna umum, lalu tambahkan akun Google yang dipakai sebagai Test user saat status aplikasi Testing. Cocokkan URL callback dengan Redirect URLs Supabase dan pastikan Google Provider sudah menyimpan Client ID/Secret. Gunakan development build atau production build untuk deep link `cyberhub://` yang stabil; Expo Go memakai URL sementara.
 
 ### 4. Konfigurasi Database Supabase & Storage <a id="4-konfigurasi-database-supabase--storage"></a>
 Jika Anda menggunakan instance Supabase mandiri, jalankan migrasi SQL yang tersedia di folder `supabase/migrations/`:

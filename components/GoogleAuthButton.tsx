@@ -65,7 +65,6 @@ export default function GoogleAuthButton() {
             redirectTo,
             skipBrowserRedirect: Platform.OS !== 'web',
             queryParams: {
-              access_type: 'offline',
               prompt: 'select_account',
             },
           },
