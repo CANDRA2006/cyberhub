@@ -39,6 +39,7 @@
 ## Daftar Isi <a id="daftar-isi"></a>
 
 - [Gambaran Umum Proyek](#gambaran-umum-proyek)
+  - [Pratinjau Aplikasi](#pratinjau-aplikasi)
 - [Fitur-Fitur Utama](#fitur-fitur-utama)
   - [1. Feed Komunitas & Writeup Teknis](#1-feed-komunitas--writeup-teknis)
   - [2. Jalur Belajar Terstruktur (Roadmaps)](#2-jalur-belajar-terstruktur-roadmaps)
@@ -73,6 +74,24 @@ Dalam dunia keamanan informasi modern, tantangan terbesar bagi pemula maupun pra
 2. **Kolaborasi Komunitas (Community Writeups):** Tempat berbagi dokumentasi temuan keamanan, tutorial eksploitasi terotorisasi, dan analisis kerentanan (CVE).
 3. **Pencarian Tim CTF (Matchmaking):** Membantu pembentukan tim kompetisi siber dengan kualifikasi peran yang jelas dan kontak langsung.
 4. **Asisten AI Terpandu (CyberBot):** Chatbot mentor bertenaga LLM Google Gemini yang dilatih untuk memberikan bimbingan pertahanan (defensive cybersecurity).
+
+### Pratinjau Aplikasi <a id="pratinjau-aplikasi"></a>
+
+<p align="center">
+  <img src="preview/Beranda.jpeg" alt="Beranda" width="200" />
+  <img src="preview/Modul.jpeg" alt="Modul Belajar" width="200" />
+  <img src="preview/Modul_2.jpeg" alt="Detail Modul" width="200" />
+</p>
+<p align="center">
+  <img src="preview/CTF.jpeg" alt="CTF Matchmaking" width="200" />
+  <img src="preview/Chatbot.jpeg" alt="CyberBot AI" width="200" />
+  <img src="preview/Upload.jpeg" alt="Unggah Writeup" width="200" />
+</p>
+<p align="center">
+  <img src="preview/Profil.jpeg" alt="Profil Pengguna" width="200" />
+  <img src="preview/Settings.jpeg" alt="Pengaturan" width="200" />
+  <img src="preview/Settings_2.jpeg" alt="Pengaturan Lanjutan" width="200" />
+</p>
 
 ---
 
